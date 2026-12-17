@@ -34,23 +34,31 @@ function saveHistory(history) {
 }
 
 /**
- * Speichert eine Lernsitzung.
- * Gibt es für denselben Stapel heute schon einen Eintrag, wird er ergänzt (Update),
- * sonst wird ein neuer Eintrag angelegt (Create).
- * @param {{deckId: number, deckTitle: string, right: number, wrong: number}} session
+ * Speichert das Ergebnis einer Lernrunde.
+ * Pro Stapel und Tag gibt es einen Eintrag. Jede Karte zählt darin nur einmal, und zwar mit
+ * ihrer letzten Antwort: Wer eine Karte erst falsch und beim Wiederholen richtig hat, hat sie richtig.
+ * Gibt es den Eintrag schon, wird er aktualisiert (Update), sonst neu angelegt (Create).
+ * @param {{deckId: number, deckTitle: string, results: Array<{cardId: number, known: boolean}>}} round
  */
-export function addSession(session) {
+export function addSession(round) {
   const history = getHistory();
   const today = new Date().toISOString().slice(0, 10);
-  const existing = history.find(h => h.date === today && h.deckId === session.deckId);
+  let entry = history.find(h => h.date === today && h.deckId === round.deckId);
 
-  if (existing) {
-    existing.right += session.right;
-    existing.wrong += session.wrong;
-    existing.deckTitle = session.deckTitle;
-  } else {
-    history.unshift({ id: crypto.randomUUID(), date: today, ...session });
+  if (!entry) {
+    entry = { id: crypto.randomUUID(), date: today, deckId: round.deckId };
+    history.unshift(entry);
   }
+  // Ältere Einträge ohne Karten-Liste werden neu begonnen
+  if (!entry.cards) entry.cards = {};
+
+  for (const r of round.results) {
+    entry.cards[r.cardId] = r.known;
+  }
+  const answers = Object.values(entry.cards);
+  entry.deckTitle = round.deckTitle;
+  entry.right = answers.filter(known => known).length;
+  entry.wrong = answers.length - entry.right;
   saveHistory(history);
 }
 

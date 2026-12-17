@@ -162,7 +162,7 @@ onMounted(async () => {
       <li v-for="h in history" :key="h.id" class="card row">
         <div>
           <strong>{{ h.deckTitle }}</strong>
-          <div class="muted">{{ formatDate(h.date) }} · {{ h.right }} gewusst · {{ h.wrong }} nicht gewusst</div>
+          <div class="muted">{{ formatDate(h.date) }} · {{ h.right }} richtig · {{ h.wrong }} falsch</div>
         </div>
         <button type="button" class="secondary" @click="removeSession(h.id)">Entfernen</button>
       </li>

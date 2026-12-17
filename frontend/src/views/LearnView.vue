@@ -62,7 +62,7 @@ function shuffle(list) {
 /**
  * Bewertet die aktuelle Karte, speichert den neuen Lernstatus (PUT /cards/:id)
  * und geht zur nächsten Karte.
- * @param {boolean} isKnown - true = gewusst, false = nicht gewusst
+ * @param {boolean} isKnown - true = richtig, false = falsch
  */
 async function answer(isKnown) {
   const card = current.value;
@@ -74,9 +74,13 @@ async function answer(isKnown) {
   flying.value = false;
   index.value++;
 
-  // Letzte Karte geschafft: Sitzung im Lernverlauf speichern
+  // Letzte Karte geschafft: Runde im Lernverlauf speichern
   if (index.value >= cards.value.length) {
-    addSession({ deckId, deckTitle: deck.value?.title || '', right: known.value.length, wrong: unknown.value.length });
+    addSession({
+      deckId,
+      deckTitle: deck.value?.title || '',
+      results: results.value.map(r => ({ cardId: r.card.id, known: r.known }))
+    });
   }
 
   try {
@@ -88,7 +92,7 @@ async function answer(isKnown) {
 
 /**
  * Lässt die Karte zur Seite rausfliegen und bewertet sie danach.
- * @param {boolean} isKnown - true = nach rechts (gewusst), false = nach links (nicht gewusst)
+ * @param {boolean} isKnown - true = nach rechts (richtig), false = nach links (falsch)
  */
 function swipeOut(isKnown) {
   if (flying.value || !flipped.value) return;
@@ -144,7 +148,7 @@ function onCardClick() {
 }
 
 /**
- * Pfeiltasten: rechts = gewusst, links = nicht gewusst (nachdem die Karte umgedreht ist).
+ * Pfeiltasten: rechts = richtig, links = falsch (nachdem die Karte umgedreht ist).
  * @param {KeyboardEvent} event
  */
 function onKey(event) {
@@ -194,31 +198,29 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
       Dieser Stapel hat noch keine Karten. <RouterLink to="/cards/new">Karte anlegen</RouterLink>
     </p>
 
-    <!-- Fertig: Übersicht, welche Karten gewusst wurden und welche nicht -->
+    <!-- Fertig: Übersicht, welche Karten richtig waren und welche falsch -->
     <section v-else-if="finished" class="learn-summary">
       <h2>Übersicht</h2>
-      <p class="muted">{{ known.length }} von {{ results.length }} Karten gewusst</p>
+      <p class="muted">{{ known.length }} von {{ results.length }} Karten richtig</p>
 
       <div class="summary-columns">
         <div class="card summary-box summary-unknown">
-          <h3>Nicht gewusst ({{ unknown.length }})</h3>
+          <h3>Falsch ({{ unknown.length }})</h3>
           <ul v-if="unknown.length">
             <li v-for="r in unknown" :key="r.card.id">{{ r.card.question }}</li>
           </ul>
-          <p v-else class="muted">Keine – alles gewusst!</p>
         </div>
         <div class="card summary-box summary-known">
-          <h3>Gewusst ({{ known.length }})</h3>
+          <h3>Richtig ({{ known.length }})</h3>
           <ul v-if="known.length">
             <li v-for="r in known" :key="r.card.id">{{ r.card.question }}</li>
           </ul>
-          <p v-else class="muted">Noch keine.</p>
         </div>
       </div>
 
       <div class="actions">
         <button v-if="unknown.length" type="button" @click="startRound(unknown.map(r => r.card))">
-          Nicht gewusste wiederholen
+          Falsche wiederholen
         </button>
         <button type="button" :class="{ secondary: unknown.length }" @click="startRound(allCards)">Alle nochmal</button>
         <RouterLink to="/decks" class="button secondary">Zu den Stapeln</RouterLink>
@@ -230,8 +232,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
       <p class="muted">Karte {{ index + 1 }} von {{ cards.length }}</p>
 
       <div class="swipe-area">
-        <span class="swipe-label left" :class="{ visible: swipeHint === 'unknown' }" aria-hidden="true">Nicht gewusst</span>
-        <span class="swipe-label right" :class="{ visible: swipeHint === 'known' }" aria-hidden="true">Gewusst</span>
+        <span class="swipe-label left" :class="{ visible: swipeHint === 'unknown' }" aria-hidden="true">Falsch</span>
+        <span class="swipe-label right" :class="{ visible: swipeHint === 'known' }" aria-hidden="true">Richtig</span>
 
         <button
           :key="current.id"
@@ -259,11 +261,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
       </div>
 
       <template v-if="flipped">
-        <p class="muted center-text">← nicht gewusst · wischen · gewusst →</p>
+        <p class="muted center-text">← falsch · wischen · richtig →</p>
         <!-- Für alle, die nicht wischen können: dieselbe Bewertung per Knopf oder Pfeiltaste -->
         <div class="actions center">
-          <button type="button" class="round-button unknown" aria-label="Nicht gewusst" @click="swipeOut(false)">✕</button>
-          <button type="button" class="round-button known" aria-label="Gewusst" @click="swipeOut(true)">✓</button>
+          <button type="button" class="round-button unknown" aria-label="Falsch" @click="swipeOut(false)">✕</button>
+          <button type="button" class="round-button known" aria-label="Richtig" @click="swipeOut(true)">✓</button>
         </div>
       </template>
       <p v-else class="muted center-text">Tippe auf die Karte, um die Antwort zu sehen.</p>
