@@ -1,7 +1,6 @@
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue';
-import { RouterLink } from 'vue-router';
-import { buildingFromRoom, campusLink } from '../campus';
+import { buildingFromRoom } from '../campus';
 import CampusMap from './CampusMap.vue';
 
 const props = defineProps({
@@ -39,7 +38,6 @@ function onBackdropClick(event) {
         <button type="button" class="secondary" aria-label="Schließen" @click="dialog.close()">✕</button>
       </div>
       <CampusMap :selected="building" compact />
-      <RouterLink :to="campusLink(room)" class="room-dialog-more">Großen Campusplan öffnen</RouterLink>
     </div>
   </dialog>
 </template>

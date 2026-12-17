@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { api } from '../api';
-import { campusLink } from '../campus';
+import { buildingFromRoom } from '../campus';
 import RoomDialog from '../components/RoomDialog.vue';
 
 // Raum, dessen Haus gerade im kleinen Campus-Fenster gezeigt wird (null = Fenster zu)
@@ -384,7 +384,7 @@ onUnmounted(() => {
             >
               <strong class="tt-title">{{ event.title }}</strong>
               <span>{{ formatTime(event.start) }} – {{ formatTime(event.end) }}</span>
-              <button v-if="campusLink(event.room)" type="button" class="room-link" @click="openRoom = event.room">{{ event.room }}</button>
+              <button v-if="buildingFromRoom(event.room)" type="button" class="room-link" @click="openRoom = event.room">{{ event.room }}</button>
               <span v-else>{{ event.room }}</span>
               <span v-if="event.note" class="tt-note">{{ event.note }}</span>
             </div>
@@ -409,7 +409,7 @@ onUnmounted(() => {
                 <strong>{{ event.title }}</strong>
                 <div class="muted">
                   {{ event.lecturer }}<template v-if="event.lecturer && event.room"> · </template>
-                  <button v-if="campusLink(event.room)" type="button" class="room-link" @click="openRoom = event.room">{{ event.room }}</button>
+                  <button v-if="buildingFromRoom(event.room)" type="button" class="room-link" @click="openRoom = event.room">{{ event.room }}</button>
                   <template v-else>{{ event.room }}</template>
                 </div>
                 <div class="tags">

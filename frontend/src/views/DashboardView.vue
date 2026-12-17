@@ -1,10 +1,10 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, nextTick } from 'vue';
 import { RouterLink } from 'vue-router';
 import { api, getAuth } from '../api';
 import { getHistory, deleteSession } from '../history';
-import { campusLink } from '../campus';
-import RoomDialog from '../components/RoomDialog.vue';
+import { buildingFromRoom } from '../campus';
+import CampusMap from '../components/CampusMap.vue';
 
 const user = getAuth();
 
@@ -16,7 +16,31 @@ const error = ref('');
 // Heutige Veranstaltungen aus dem Stundenplan
 const today = ref(null); // null = lädt noch, sonst { configured, events }
 const todayError = ref('');
-const openRoom = ref(null); // Raum im kleinen Campus-Fenster
+
+// Kleiner Campusplan: markiertes Haus und der Raum, von dem es kommt
+const selectedHouse = ref(null);
+const selectedRoom = ref('');
+const campusSection = ref(null);
+
+/**
+ * Markiert ein Haus auf dem Campusplan (nochmal antippen hebt die Markierung auf).
+ * @param {string} id - Hausnummer, z. B. "6B"
+ */
+function selectHouse(id) {
+  selectedHouse.value = selectedHouse.value === id ? null : id;
+  selectedRoom.value = '';
+}
+
+/**
+ * Zeigt das Haus eines Raums auf dem Campusplan und scrollt dorthin.
+ * @param {string} room - z. B. "6B.052 (IT-L)"
+ */
+async function showRoom(room) {
+  selectedHouse.value = buildingFromRoom(room);
+  selectedRoom.value = room;
+  await nextTick();
+  campusSection.value?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
 /**
  * Löscht einen Eintrag aus dem Lernverlauf und aktualisiert die Anzeige.
@@ -102,12 +126,23 @@ onMounted(async () => {
           <strong>{{ event.title }}</strong>
           <div class="muted">
             {{ event.lecturer }}<template v-if="event.lecturer && event.room"> · </template>
-            <button v-if="campusLink(event.room)" type="button" class="room-link" @click="openRoom = event.room">{{ event.room }}</button>
+            <button v-if="buildingFromRoom(event.room)" type="button" class="room-link" @click="showRoom(event.room)">{{ event.room }}</button>
             <template v-else>{{ event.room }}</template>
           </div>
         </div>
       </li>
     </ul>
+
+    <section ref="campusSection" class="section">
+      <h2>Campus Lichtenberg</h2>
+      <p class="muted campus-hint">
+        <template v-if="selectedRoom">Raum {{ selectedRoom }} ist in Haus {{ selectedHouse }}.</template>
+        <template v-else>Tippe auf einen Raum oder ein Haus, um es zu markieren.</template>
+      </p>
+      <div class="card campus-mini">
+        <CampusMap :selected="selectedHouse" compact @select="selectHouse" />
+      </div>
+    </section>
 
     <h2 class="section">Deine Stapel</h2>
     <p v-if="error" class="error">{{ error }}</p>
@@ -133,6 +168,5 @@ onMounted(async () => {
       </li>
     </ul>
 
-    <RoomDialog :room="openRoom" @close="openRoom = null" />
   </main>
 </template>

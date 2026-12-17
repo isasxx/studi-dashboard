@@ -11,13 +11,12 @@ import GradesView from './views/GradesView.vue';
 import GradeFormView from './views/GradeFormView.vue';
 import GoalView from './views/GoalView.vue';
 import TimetableView from './views/TimetableView.vue';
-import CampusView from './views/CampusView.vue';
 import ImpressumView from './views/ImpressumView.vue';
 
 // Alle Seiten der App. "public: true" heißt: auch ohne Anmeldung erreichbar.
 // "title" steht im Browser-Tab (wichtig für Barrierefreiheit: jede Seite hat einen eigenen Titel).
 // "parent" ist die übergeordnete Seite – daraus entstehen die Brotkrumen (z. B. Übersicht › Karten › Karte anlegen).
-// "wide" = breite Seite (Stundenplan, Campus), damit die Brotkrumen bündig darüber stehen.
+// "wide" = breite Seite (Stundenplan), damit die Brotkrumen bündig darüber stehen.
 const routes = [
   { path: '/login', component: LoginView, meta: { public: true, title: 'Anmelden' } },
   { path: '/register', component: RegisterView, meta: { public: true, title: 'Registrieren' } },
@@ -32,8 +31,9 @@ const routes = [
   { path: '/grades/:id/edit', component: GradeFormView, meta: { title: 'Note bearbeiten', parent: '/grades' } },
   { path: '/grades/goal', component: GoalView, meta: { title: 'Zielschnitt', parent: '/grades' } },
   { path: '/timetable', component: TimetableView, meta: { title: 'Stundenplan', parent: '/', wide: true } },
-  { path: '/campus', component: CampusView, meta: { title: 'Campus', parent: '/', wide: true } },
-  { path: '/impressum', component: ImpressumView, meta: { public: true, title: 'Impressum' } }
+  { path: '/impressum', component: ImpressumView, meta: { public: true, title: 'Impressum' } },
+  // Unbekannte Adressen (z. B. der alte Link /campus) führen zur Übersicht
+  { path: '/:pathMatch(.*)*', redirect: '/' }
 ];
 
 const router = createRouter({

@@ -24,12 +24,3 @@ export function buildingFromRoom(room) {
   const id = match[1].toUpperCase();
   return BUILDINGS.some(b => b.id === id) ? id : null;
 }
-
-/**
- * Link zum Campusplan für einen Raum, oder null wenn das Haus unbekannt ist.
- * @param {string} room
- * @returns {string|null}
- */
-export function campusLink(room) {
-  return buildingFromRoom(room) ? `/campus?raum=${encodeURIComponent(room)}` : null;
-}
