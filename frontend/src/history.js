@@ -1,5 +1,13 @@
 // Lernverlauf im LocalStorage des Browsers (bleibt auch nach dem Schließen erhalten)
-const STORAGE_KEY = 'learnHistory';
+import { getAuth } from './api';
+
+/**
+ * Schlüssel für den Lernverlauf: pro Konto ein eigener, damit sich Konten im selben Browser nicht vermischen.
+ * @returns {string} z. B. "learnHistory:demo@example.com"
+ */
+function storageKey() {
+  return `learnHistory:${getAuth()?.email || ''}`;
+}
 
 /**
  * Liest den gesamten Lernverlauf (Read).
@@ -7,7 +15,7 @@ const STORAGE_KEY = 'learnHistory';
  */
 export function getHistory() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    return JSON.parse(localStorage.getItem(storageKey())) || [];
   } catch {
     return [];
   }
@@ -19,7 +27,7 @@ export function getHistory() {
  */
 function saveHistory(history) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    localStorage.setItem(storageKey(), JSON.stringify(history));
   } catch {
     // Speicher voll oder gesperrt (z. B. privater Modus) – dann eben ohne Verlauf
   }

@@ -1,8 +1,11 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { RouterLink } from 'vue-router';
 import { api } from '../api';
 import { campusLink } from '../campus';
+import RoomDialog from '../components/RoomDialog.vue';
+
+// Raum, dessen Haus gerade im kleinen Campus-Fenster gezeigt wird (null = Fenster zu)
+const openRoom = ref(null);
 
 // Höhe einer Stunde im Wochenraster (Pixel)
 const HOUR_HEIGHT = 60;
@@ -381,7 +384,7 @@ onUnmounted(() => {
             >
               <strong class="tt-title">{{ event.title }}</strong>
               <span>{{ formatTime(event.start) }} – {{ formatTime(event.end) }}</span>
-              <RouterLink v-if="campusLink(event.room)" :to="campusLink(event.room)" class="room-link">{{ event.room }}</RouterLink>
+              <button v-if="campusLink(event.room)" type="button" class="room-link" @click="openRoom = event.room">{{ event.room }}</button>
               <span v-else>{{ event.room }}</span>
               <span v-if="event.note" class="tt-note">{{ event.note }}</span>
             </div>
@@ -406,7 +409,7 @@ onUnmounted(() => {
                 <strong>{{ event.title }}</strong>
                 <div class="muted">
                   {{ event.lecturer }}<template v-if="event.lecturer && event.room"> · </template>
-                  <RouterLink v-if="campusLink(event.room)" :to="campusLink(event.room)" class="room-link">{{ event.room }}</RouterLink>
+                  <button v-if="campusLink(event.room)" type="button" class="room-link" @click="openRoom = event.room">{{ event.room }}</button>
                   <template v-else>{{ event.room }}</template>
                 </div>
                 <div class="tags">
@@ -427,5 +430,8 @@ onUnmounted(() => {
         </button>
       </p>
     </template>
+
+    <!-- Kleines Fenster mit dem Campusplan, wenn man auf einen Raum tippt -->
+    <RoomDialog :room="openRoom" @close="openRoom = null" />
   </main>
 </template>

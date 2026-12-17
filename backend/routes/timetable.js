@@ -29,12 +29,16 @@ function courseForUrl(url) {
  */
 async function downloadIcs(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (response.status === 404) {
+    // Für diese Kombination gibt es bei der HWR keine Datei
+    throw Object.assign(new Error('Dieser Kurs existiert nicht'), { notFound: true });
+  }
   if (!response.ok) {
     throw new Error(`Der HWR-Server antwortet mit Fehler ${response.status}`);
   }
   const text = await response.text();
   if (!text.includes('BEGIN:VCALENDAR')) {
-    throw new Error('Unter dieser Adresse liegt keine Kalenderdatei (ICS)');
+    throw Object.assign(new Error('Dieser Kurs existiert nicht'), { notFound: true });
   }
   return text;
 }
@@ -213,6 +217,9 @@ router.put('/', async (req, res) => {
     ics = await downloadIcs(course.url);
     ical.sync.parseICS(ics); // prüfen, ob die Datei lesbar ist
   } catch (e) {
+    if (e.notFound) {
+      return res.status(404).json({ error: e.message });
+    }
     // 502 = "Bad Gateway": Die Quelle, von der wir laden, hat nicht richtig geantwortet
     return res.status(502).json({ error: `Stundenplan konnte nicht geladen werden: ${e.message}` });
   }

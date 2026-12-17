@@ -12,23 +12,28 @@ import GradeFormView from './views/GradeFormView.vue';
 import GoalView from './views/GoalView.vue';
 import TimetableView from './views/TimetableView.vue';
 import CampusView from './views/CampusView.vue';
+import ImpressumView from './views/ImpressumView.vue';
 
 // Alle Seiten der App. "public: true" heißt: auch ohne Anmeldung erreichbar.
+// "title" steht im Browser-Tab (wichtig für Barrierefreiheit: jede Seite hat einen eigenen Titel).
+// "parent" ist die übergeordnete Seite – daraus entstehen die Brotkrumen (z. B. Übersicht › Karten › Karte anlegen).
+// "wide" = breite Seite (Stundenplan, Campus), damit die Brotkrumen bündig darüber stehen.
 const routes = [
-  { path: '/login', component: LoginView, meta: { public: true } },
-  { path: '/register', component: RegisterView, meta: { public: true } },
-  { path: '/', component: DashboardView },
-  { path: '/decks', component: DecksView },
-  { path: '/cards', component: CardsView },
-  { path: '/cards/new', component: CardFormView },
-  { path: '/cards/:id/edit', component: CardFormView },
-  { path: '/learn/:deckId', component: LearnView },
-  { path: '/grades', component: GradesView },
-  { path: '/grades/new', component: GradeFormView },
-  { path: '/grades/:id/edit', component: GradeFormView },
-  { path: '/grades/goal', component: GoalView },
-  { path: '/timetable', component: TimetableView },
-  { path: '/campus', component: CampusView }
+  { path: '/login', component: LoginView, meta: { public: true, title: 'Anmelden' } },
+  { path: '/register', component: RegisterView, meta: { public: true, title: 'Registrieren' } },
+  { path: '/', component: DashboardView, meta: { title: 'Übersicht' } },
+  { path: '/decks', component: DecksView, meta: { title: 'Stapel', parent: '/' } },
+  { path: '/cards', component: CardsView, meta: { title: 'Karten', parent: '/' } },
+  { path: '/cards/new', component: CardFormView, meta: { title: 'Karte anlegen', parent: '/cards' } },
+  { path: '/cards/:id/edit', component: CardFormView, meta: { title: 'Karte bearbeiten', parent: '/cards' } },
+  { path: '/learn/:deckId', component: LearnView, meta: { title: 'Lernmodus', parent: '/decks' } },
+  { path: '/grades', component: GradesView, meta: { title: 'Noten', parent: '/' } },
+  { path: '/grades/new', component: GradeFormView, meta: { title: 'Note eintragen', parent: '/grades' } },
+  { path: '/grades/:id/edit', component: GradeFormView, meta: { title: 'Note bearbeiten', parent: '/grades' } },
+  { path: '/grades/goal', component: GoalView, meta: { title: 'Zielschnitt', parent: '/grades' } },
+  { path: '/timetable', component: TimetableView, meta: { title: 'Stundenplan', parent: '/', wide: true } },
+  { path: '/campus', component: CampusView, meta: { title: 'Campus', parent: '/', wide: true } },
+  { path: '/impressum', component: ImpressumView, meta: { public: true, title: 'Impressum' } }
 ];
 
 const router = createRouter({
@@ -41,6 +46,11 @@ router.beforeEach(to => {
   if (!to.meta.public && !getAuth()) {
     return '/login';
   }
+});
+
+// Nach jedem Seitenwechsel: Titel im Browser-Tab anpassen
+router.afterEach(to => {
+  document.title = to.meta.title ? `${to.meta.title} · HWR Studi-Dashboard` : 'HWR Studi-Dashboard';
 });
 
 export default router;
