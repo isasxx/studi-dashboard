@@ -4,8 +4,8 @@ import { getAuth } from '../api';
 
 // Verantwortliche Personen mit ihrer HWR-E-Mail-Adresse
 const AUTHORS = [
-  { name: 'Isabelle Stranz', email: 's_stranzi@stud.hwr-berlin.de' },
-  { name: 'Henry Wilde', email: 's_wildeh@stud.hwr-berlin.de' }
+  { name: 'Isabelle Stranz', email: 's_stranz@stud.hwr-berlin.de' },
+  { name: 'Henry Wilde', email: 's_wilde@stud.hwr-berlin.de' }
 ];
 
 // Angemeldet? Dann führt "Zurück" zur Übersicht, sonst zum Login

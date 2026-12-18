@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, watchEffect, onMounted } from 'vue';
+import { setBreadcrumb } from '../breadcrumbs';
 import { RouterLink } from 'vue-router';
 import { api } from '../api';
 
@@ -74,6 +75,9 @@ async function deleteCard(id) {
 }
 
 // Ändert sich ein Filter, wieder bei Seite 1 anfangen
+// Brotkrumen: gewählter Stapel, z. B. Übersicht › Karten › Statistik
+watchEffect(() => setBreadcrumb({ append: deck.value ? [{ title: deckTitle(Number(deck.value)) }] : [] }));
+
 watch([deck, difficulty, status], () => {
   if (page.value === 1) loadCards();
   else page.value = 1;

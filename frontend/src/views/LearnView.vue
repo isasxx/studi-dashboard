@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watchEffect, onMounted, onUnmounted } from 'vue';
+import { setBreadcrumb } from '../breadcrumbs';
 import { useRoute, RouterLink } from 'vue-router';
 import { api } from '../api';
 import { addSession } from '../history';
@@ -168,6 +169,9 @@ function startRound(list) {
   flipped.value = false;
   dragX.value = 0;
 }
+
+// Brotkrumen: Name des Stapels, z. B. Übersicht › Stapel › Statistik › Lernmodus
+watchEffect(() => setBreadcrumb({ insert: [{ title: deck.value?.title }] }));
 
 onMounted(async () => {
   window.addEventListener('keydown', onKey);

@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, watchEffect, onMounted } from 'vue';
+import { setBreadcrumb } from '../breadcrumbs';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { api } from '../api';
 import { VALID_GRADES, formatGrade } from '../grades';
@@ -65,6 +66,9 @@ async function save() {
     saving.value = false;
   }
 }
+
+// Brotkrumen: gewähltes Modul, z. B. Übersicht › Noten › Datenbanken › Note bearbeiten
+watchEffect(() => setBreadcrumb({ insert: [{ title: modules.value.find(m => m.id === Number(moduleId.value))?.name }] }));
 
 onMounted(async () => {
   try {

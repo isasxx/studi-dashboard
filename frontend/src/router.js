@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { getAuth } from './api';
+import { setBreadcrumb } from './breadcrumbs';
 import LoginView from './views/LoginView.vue';
 import RegisterView from './views/RegisterView.vue';
 import DashboardView from './views/DashboardView.vue';
@@ -43,6 +44,7 @@ const router = createRouter({
 
 // Vor jedem Seitenwechsel: Wer nicht angemeldet ist, landet auf der Login-Seite
 router.beforeEach(to => {
+  setBreadcrumb(); // Zusätze der vorigen Seite löschen
   if (!to.meta.public && !getAuth()) {
     return '/login';
   }

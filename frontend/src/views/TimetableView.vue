@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watchEffect, onMounted, onUnmounted } from 'vue';
+import { setBreadcrumb } from '../breadcrumbs';
 import { api } from '../api';
 import { buildingFromRoom } from '../campus';
 import RoomDialog from '../components/RoomDialog.vue';
@@ -185,6 +186,16 @@ const weekLabel = computed(() => {
 });
 
 // Termine nach Wochentag gruppiert: Montag bis Freitag immer, Wochenende nur mit Terminen
+// Brotkrumen: Studiengang › Semester › Kurs › Woche (oder "Kurs wählen")
+watchEffect(() => {
+  const t = timetable.value;
+  if (!t) return setBreadcrumb();
+  if (!t.configured || choosing.value) return setBreadcrumb({ append: [{ title: 'Kurs wählen' }] });
+  const c = t.course;
+  const course = c ? [{ title: c.program }, { title: `${c.semester}. Semester` }, { title: `Kurs ${c.group}` }] : [];
+  setBreadcrumb({ append: [...course, { title: weekLabel.value }] });
+});
+
 const days = computed(() => {
   const events = timetable.value?.events || [];
   const result = [];

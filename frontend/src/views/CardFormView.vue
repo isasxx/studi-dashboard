@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, watchEffect, onMounted } from 'vue';
+import { setBreadcrumb } from '../breadcrumbs';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { api } from '../api';
 
@@ -55,6 +56,9 @@ async function save() {
     saving.value = false;
   }
 }
+
+// Brotkrumen: Stapel der Karte, z. B. Übersicht › Karten › Statistik › Karte bearbeiten
+watchEffect(() => setBreadcrumb({ insert: [{ title: decks.value.find(d => d.id === Number(deckId.value))?.title }] }));
 
 onMounted(async () => {
   try {
