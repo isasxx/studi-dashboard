@@ -131,7 +131,7 @@ onMounted(async () => {
             <td>{{ g.ects }}</td>
             <td>
               <strong v-if="g.graded">{{ formatGrade(g.grade) }}</strong>
-              <span v-else class="muted">unbenotet</span>
+              <span v-else>{{ g.status }} <span class="muted">(unbenotet)</span></span>
             </td>
             <td><span class="tag" :class="'status-' + g.status.replace(' ', '-')">{{ g.status }}</span></td>
             <td>{{ g.attempt }}</td>

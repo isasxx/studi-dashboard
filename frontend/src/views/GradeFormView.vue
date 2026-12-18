@@ -129,6 +129,7 @@ onMounted(async () => {
             <option :value="1">1. Versuch</option>
             <option :value="2">2. Versuch</option>
             <option :value="3">3. Versuch</option>
+            <option :value="4">4. Versuch</option>
           </select>
         </label>
         <label>

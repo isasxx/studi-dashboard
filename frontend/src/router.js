@@ -21,7 +21,7 @@ import ImpressumView from './views/ImpressumView.vue';
 const routes = [
   { path: '/login', component: LoginView, meta: { public: true, title: 'Anmelden' } },
   { path: '/register', component: RegisterView, meta: { public: true, title: 'Registrieren' } },
-  { path: '/', component: DashboardView, meta: { title: 'Übersicht' } },
+  { path: '/', component: DashboardView, meta: { title: 'Dashboard' } },
   { path: '/decks', component: DecksView, meta: { title: 'Stapel', parent: '/' } },
   { path: '/cards', component: CardsView, meta: { title: 'Karten', parent: '/' } },
   { path: '/cards/new', component: CardFormView, meta: { title: 'Karte anlegen', parent: '/cards' } },

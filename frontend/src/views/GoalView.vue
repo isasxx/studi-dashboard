@@ -72,17 +72,18 @@ onMounted(async () => {
 
     <section v-if="result?.goal" class="card goal">
       <p class="goal-message">{{ message }}</p>
-      <p class="muted">
-        Aktueller Schnitt: {{ formatGrade(result.average) }} ·
-        {{ result.ectsDone }} von {{ result.ectsTotal }} ECTS geschafft
-      </p>
+      <p class="muted goal-note">Aktueller Schnitt: {{ formatGrade(result.average) }}</p>
+      <p class="muted goal-note">{{ result.ectsDone }} von {{ result.ectsTotal }} ECTS geschafft</p>
     </section>
 
     <h2 class="section">Offene Module ({{ openModules.length }})</h2>
     <p v-if="openModules.length === 0" class="muted">Keine offenen Module.</p>
     <ul v-else class="list">
       <li v-for="m in openModules" :key="m.id" class="card row">
-        <span>{{ m.semester }}. Sem. · <strong>{{ m.name }}</strong></span>
+        <div>
+          <strong>{{ m.name }}</strong>
+          <div class="muted">{{ m.semester }}. Semester</div>
+        </div>
         <span class="muted">{{ m.ects }} ECTS</span>
       </li>
     </ul>

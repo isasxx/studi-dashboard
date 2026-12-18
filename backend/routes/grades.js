@@ -39,8 +39,8 @@ function parseGrade(body) {
   if (!module) {
     return { error: 'Modul existiert nicht' };
   }
-  if (body.attempt !== undefined && !(Number(body.attempt) >= 1 && Number(body.attempt) <= 3)) {
-    return { error: 'attempt muss 1, 2 oder 3 sein' };
+  if (body.attempt !== undefined && !(Number(body.attempt) >= 1 && Number(body.attempt) <= 4)) {
+    return { error: 'attempt muss 1, 2, 3 oder 4 sein' };
   }
 
   // Unbenotet: nur bestanden oder nicht bestanden

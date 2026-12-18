@@ -1026,3 +1026,129 @@ button.room-link:hover {
 .summary-known h3 {
   color: #1f7a3f;
 }
+/* Menü mit HWR-Portalen, Impressum-Angaben, Zielschnitt */
+.nav-menu {
+  position: relative;
+}
+
+.menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+}
+
+.menu-button:hover,
+.menu-button[aria-expanded='true'] {
+  background: #fdf2f4;
+}
+
+.menu-icon {
+  display: grid;
+  gap: 4px;
+  width: 18px;
+}
+
+.menu-icon span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 4px;
+  width: 240px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+}
+
+.menu-title {
+  margin: 4px 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.menu-panel a {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.menu-panel a:hover,
+.menu-panel a:focus-visible {
+  background: #fdf2f4;
+}
+
+.brand.router-link-exact-active {
+  color: var(--accent);
+}
+
+.legal-facts {
+  margin: 8px 0 8px;
+  border-left: 4px solid var(--accent);
+}
+
+.legal .legal-facts h2 {
+  margin-bottom: 12px;
+}
+
+.legal-facts dl {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px 24px;
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .legal-facts dl {
+    grid-template-columns: 120px 1fr;
+  }
+}
+
+.legal-facts dt {
+  padding-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.legal-facts dd {
+  margin: 0;
+  padding-top: 6px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.legal-line {
+  display: block;
+}
+
+.legal section:not(.legal-facts) {
+  padding: 20px 0;
+}
+
+.goal-note {
+  margin: 0;
+}
