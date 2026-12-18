@@ -1026,9 +1026,10 @@ button.room-link:hover {
 .summary-known h3 {
   color: #1f7a3f;
 }
-/* Menü mit HWR-Portalen, Impressum-Angaben, Zielschnitt */
-.nav-menu {
-  position: relative;
+/* Seitenleiste, Zurück-Pfeil, Impressum-Angaben, Zielschnitt */
+/* Kein Doppeltippen nötig: der Browser wartet nicht mehr auf einen möglichen Zoom-Doppeltipp */
+html {
+  touch-action: manipulation;
 }
 
 .menu-button {
@@ -1043,8 +1044,7 @@ button.room-link:hover {
   color: var(--text);
 }
 
-.menu-button:hover,
-.menu-button[aria-expanded='true'] {
+.menu-button:hover {
   background: #fdf2f4;
 }
 
@@ -1061,55 +1061,132 @@ button.room-link:hover {
   background: currentColor;
 }
 
-.menu-panel {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  z-index: 20;
-  display: grid;
-  gap: 4px;
-  width: 240px;
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+/* Seitenleiste: sitzt ganz links, volle Höhe */
+.drawer {
+  inset: 0 auto 0 0;
+  box-sizing: border-box;
+  width: min(300px, 85vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-right: 1px solid var(--border);
   background: var(--card);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.15);
 }
 
-.menu-title {
-  margin: 4px 8px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.drawer[open] {
+  animation: drawer-in 0.2s ease-out;
 }
 
-.menu-panel a {
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer[open] {
+    animation: none;
+  }
+}
+
+.drawer::backdrop {
+  background: rgba(28, 27, 25, 0.45);
+}
+
+.drawer-body {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 8px;
-  border-radius: 8px;
+  gap: 4px;
+  height: 100%;
+  padding: 12px 12px 20px;
+}
+
+.drawer-close {
+  align-self: flex-end;
+  min-height: 40px;
+  margin-bottom: 8px;
+  padding: 0 14px;
+}
+
+.drawer-link {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border-radius: 10px;
   color: var(--text);
   text-decoration: none;
 }
 
-.menu-panel a:hover,
-.menu-panel a:focus-visible {
+.drawer-link:hover,
+.drawer-link:focus-visible {
   background: #fdf2f4;
+}
+
+.drawer-bottom {
+  margin-top: auto;
+  justify-content: center;
 }
 
 .brand.router-link-exact-active {
   color: var(--accent);
 }
 
+/* Brotkrumen mit Zurück-Pfeil */
+.breadcrumbs-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 900px;
+  min-height: 52px;
+  margin: 0 auto;
+  padding: 6px 16px;
+}
+
+.breadcrumbs.wide .breadcrumbs-inner {
+  max-width: 1200px;
+}
+
+.breadcrumbs ol,
+.breadcrumbs.wide ol {
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.back-button {
+  flex-shrink: 0;
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text);
+  font-size: 18px;
+}
+
+.back-button:hover {
+  background: #fdf2f4;
+}
+
+/* Impressum: Angaben ohne Kasten */
 .legal-facts {
-  margin: 8px 0 8px;
-  border-left: 4px solid var(--accent);
+  margin: 8px 0;
+  padding: 8px 0 20px;
+  border-bottom: 1px solid var(--border);
 }
 
 .legal .legal-facts h2 {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .legal-facts dl {

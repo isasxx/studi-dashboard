@@ -1,14 +1,13 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { getAuth, clearAuth } from '../api';
 
 const router = useRouter();
 const user = getAuth();
 
-// Menü mit den Links zu den HWR-Portalen (☰ ganz links)
-const menuOpen = ref(false);
-const menu = ref(null);
+// Seitenleiste links (☰): Links zu den HWR-Portalen und zum Impressum
+const drawer = ref(null);
 const HWR_LINKS = [
   { title: 'OpenXchange', text: 'E-Mail', url: 'https://webmail.stud.hwr-berlin.de/appsuite/signin' },
   { title: 'Moodle', text: 'Kurse und Material', url: 'https://moodle.hwr-berlin.de/login/index.php' },
@@ -16,29 +15,26 @@ const HWR_LINKS = [
 ];
 
 /**
- * Schließt das Menü, wenn man daneben tippt.
- * @param {MouseEvent} event
+ * Öffnet die Seitenleiste. Sie ist ein <dialog>: Esc schließt sie, und die Tastatur bleibt darin.
  */
-function onOutsideClick(event) {
-  if (menuOpen.value && menu.value && !menu.value.contains(event.target)) menuOpen.value = false;
+function openDrawer() {
+  drawer.value.showModal();
 }
 
 /**
- * Schließt das Menü mit der Esc-Taste.
- * @param {KeyboardEvent} event
+ * Schließt die Seitenleiste.
  */
-function onEscape(event) {
-  if (event.key === 'Escape') menuOpen.value = false;
+function closeDrawer() {
+  drawer.value.close();
 }
 
-onMounted(() => {
-  document.addEventListener('click', onOutsideClick);
-  document.addEventListener('keydown', onEscape);
-});
-onUnmounted(() => {
-  document.removeEventListener('click', onOutsideClick);
-  document.removeEventListener('keydown', onEscape);
-});
+/**
+ * Schließt die Seitenleiste, wenn man auf den abgedunkelten Bereich daneben tippt.
+ * @param {MouseEvent} event
+ */
+function onDrawerClick(event) {
+  if (event.target === drawer.value) closeDrawer();
+}
 
 /**
  * Meldet die Person ab und geht zur Login-Seite.
@@ -51,25 +47,9 @@ function logout() {
 
 <template>
   <nav class="nav">
-    <div ref="menu" class="nav-menu">
-      <button
-        type="button"
-        class="menu-button"
-        :aria-expanded="menuOpen"
-        aria-controls="hwr-menu"
-        aria-label="HWR-Portale"
-        @click="menuOpen = !menuOpen"
-      >
-        <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
-      </button>
-      <div v-if="menuOpen" id="hwr-menu" class="menu-panel">
-        <p class="menu-title">HWR-Portale</p>
-        <a v-for="link in HWR_LINKS" :key="link.url" :href="link.url" target="_blank" rel="noopener">
-          <strong>{{ link.title }}</strong>
-          <span class="muted">{{ link.text }} ↗</span>
-        </a>
-      </div>
-    </div>
+    <button type="button" class="menu-button" aria-label="Menü öffnen" aria-haspopup="dialog" @click="openDrawer">
+      <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
     <RouterLink to="/" class="brand">Dashboard</RouterLink>
     <div class="nav-links">
       <RouterLink to="/timetable">Stundenplan</RouterLink>
@@ -82,4 +62,15 @@ function logout() {
       <button class="secondary" @click="logout">Abmelden</button>
     </div>
   </nav>
+
+  <dialog ref="drawer" class="drawer" aria-label="Menü" @click="onDrawerClick">
+    <div class="drawer-body">
+      <button type="button" class="drawer-close secondary" aria-label="Menü schließen" @click="closeDrawer">✕</button>
+      <a v-for="link in HWR_LINKS" :key="link.url" :href="link.url" target="_blank" rel="noopener" class="drawer-link">
+        <strong>{{ link.title }}</strong>
+        <span class="muted">{{ link.text }} ↗</span>
+      </a>
+      <RouterLink to="/impressum" class="button secondary drawer-bottom" @click="closeDrawer">Impressum</RouterLink>
+    </div>
+  </dialog>
 </template>

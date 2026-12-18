@@ -123,7 +123,7 @@ function onPointerDown(event) {
 function onPointerMove(event) {
   if (!dragging.value) return;
   const dx = event.clientX - startX;
-  if (Math.abs(dx) > 8) moved = true;
+  if (Math.abs(dx) > 12) moved = true;
   dragX.value = flipped.value ? dx : dx / 4;
 }
 

@@ -9,7 +9,7 @@ const router = useRouter();
 /**
  * Baut die Brotkrumen-Leiste:
  * übergeordnete Seiten (aus "parent" im Router) › Zusatz der Seite › aktuelle Seite › weitere Details,
- * z. B. Übersicht › Stapel › Statistik › Lernmodus oder Übersicht › Stundenplan › Informatik › 3. Semester › Kurs B.
+ * z. B. Dashboard › Stapel › Statistik › Lernmodus oder Dashboard › Stundenplan › Informatik › 3. Semester › Kurs B.
  * @returns {Array<{title: string, to?: string}>} vom Start bis zur aktuellen Stelle
  */
 const crumbs = computed(() => {
@@ -22,17 +22,32 @@ const crumbs = computed(() => {
   }
   return [...parents, ...crumbExtra.insert, { title: route.meta.title }, ...crumbExtra.append];
 });
+
+/**
+ * Pfeil: eine Seite zurück. Kam man von außen direkt auf diese Seite,
+ * geht es stattdessen zur übergeordneten Seite.
+ */
+function goBack() {
+  if (window.history.state?.back) {
+    router.back();
+  } else {
+    router.push(route.meta.parent || '/');
+  }
+}
 </script>
 
 <template>
-  <!-- Auf der Übersicht selbst braucht es keine Brotkrumen -->
+  <!-- Auf dem Dashboard selbst braucht es keine Brotkrumen -->
   <nav v-if="crumbs.length > 1" class="breadcrumbs" :class="{ wide: route.meta.wide }" aria-label="Du bist hier">
-    <ol>
-      <li v-for="(crumb, i) in crumbs" :key="i">
-        <span v-if="i === crumbs.length - 1" aria-current="page">{{ crumb.title }}</span>
-        <RouterLink v-else-if="crumb.to" :to="crumb.to">{{ crumb.title }}</RouterLink>
-        <span v-else>{{ crumb.title }}</span>
-      </li>
-    </ol>
+    <div class="breadcrumbs-inner">
+      <button type="button" class="back-button" aria-label="Eine Seite zurück" @click="goBack">←</button>
+      <ol>
+        <li v-for="(crumb, i) in crumbs" :key="i">
+          <span v-if="i === crumbs.length - 1" aria-current="page">{{ crumb.title }}</span>
+          <RouterLink v-else-if="crumb.to" :to="crumb.to">{{ crumb.title }}</RouterLink>
+          <span v-else>{{ crumb.title }}</span>
+        </li>
+      </ol>
+    </div>
   </nav>
 </template>

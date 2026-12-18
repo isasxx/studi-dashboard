@@ -4,8 +4,8 @@ import { getAuth } from '../api';
 
 // Verantwortliche Personen mit ihrer HWR-E-Mail-Adresse
 const AUTHORS = [
-  { name: 'Isabelle Stranz', email: 's_stranz@stud.hwr-berlin.de' },
-  { name: 'Henry Wilde', email: 's_wilde@stud.hwr-berlin.de' }
+  { name: 'Isabelle Stranz', role: 'Studierende Informatik (B.Sc.)', email: 's_stranz@stud.hwr-berlin.de' },
+  { name: 'Henry Wilde', role: 'Studierender Informatik (B.Sc.)', email: 's_wilde@stud.hwr-berlin.de' }
 ];
 
 // Angemeldet? Dann führt "Zurück" zum Dashboard, sonst zum Login
@@ -16,13 +16,13 @@ const backLink = getAuth() ? '/' : '/login';
   <main class="page legal">
     <h1>Impressum</h1>
 
-    <section class="card legal-facts">
+    <section class="legal-facts">
       <h2>Angaben</h2>
       <dl>
         <dt>Name</dt>
         <dd>
           <span v-for="author in AUTHORS" :key="author.name" class="legal-line">
-            <strong>{{ author.name }}</strong>, Studierende Informatik (B.Sc.)
+            <strong>{{ author.name }}</strong>, {{ author.role }}
           </span>
         </dd>
 
@@ -40,15 +40,6 @@ const backLink = getAuth() ? '/' : '/login';
           </a>
         </dd>
       </dl>
-    </section>
-
-    <section>
-      <h2>Hinweis</h2>
-      <p>
-        Das HWR Studi-Dashboard ist ein nicht-kommerzielles Studienprojekt im Modul Webprogrammierung
-        (Wintersemester 2026/27) an der HWR Berlin. Es ist kein offizielles Angebot der
-        Hochschule für Wirtschaft und Recht Berlin.
-      </p>
     </section>
 
     <section>

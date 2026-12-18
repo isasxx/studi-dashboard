@@ -103,7 +103,7 @@ onMounted(loadDecks);
         <input v-model="newTitle" type="text" required placeholder="z. B. Statistik">
       </label>
       <label>
-        Modul
+        Beschreibung
         <input v-model="newModule" type="text" placeholder="optional">
       </label>
       <button type="submit">Anlegen</button>
@@ -121,7 +121,7 @@ onMounted(loadDecks);
             <input v-model="editTitle" type="text" required>
           </label>
           <label>
-            Modul
+            Beschreibung
             <input v-model="editModule" type="text">
           </label>
           <button type="submit">Speichern</button>

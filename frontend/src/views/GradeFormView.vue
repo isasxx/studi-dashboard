@@ -117,9 +117,9 @@ onMounted(async () => {
             <optgroup label="Benotet">
               <option v-for="g in VALID_GRADES" :key="g" :value="String(g)">{{ formatGrade(g) }}</option>
             </optgroup>
-            <optgroup label="Unbenotet">
-              <option value="pass">bestanden (unbenotet)</option>
-              <option value="fail">nicht bestanden (unbenotet)</option>
+            <optgroup label="Undifferenziert">
+              <option value="pass">bestanden</option>
+              <option value="fail">nicht bestanden</option>
             </optgroup>
           </select>
         </label>
