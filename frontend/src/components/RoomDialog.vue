@@ -1,0 +1,40 @@
+<script setup>
+import { ref, computed, watch, nextTick } from 'vue';
+import { buildingFromRoom } from '../campus';
+import CampusMap from './CampusMap.vue';
+
+const props = defineProps({
+  room: { type: String, default: null }
+});
+
+const emit = defineEmits(['close']);
+
+const dialog = ref(null);
+const building = computed(() => buildingFromRoom(props.room));
+
+watch(() => props.room, async room => {
+  await nextTick();
+  if (room && !dialog.value.open) dialog.value.showModal();
+  if (!room && dialog.value.open) dialog.value.close();
+});
+
+/**
+ * Schließt das Fenster bei einem Klick neben das Fenster.
+ * @param {MouseEvent} event Klick
+ */
+function onBackdropClick(event) {
+  if (event.target === dialog.value) dialog.value.close();
+}
+</script>
+
+<template>
+  <dialog ref="dialog" class="room-dialog" aria-labelledby="room-dialog-title" @close="emit('close')" @click="onBackdropClick">
+    <div v-if="room" class="room-dialog-body">
+      <div class="row room-dialog-head">
+        <h2 id="room-dialog-title">Raum {{ room }} → Haus {{ building }}</h2>
+        <button type="button" class="secondary" aria-label="Schließen" @click="dialog.close()">✕</button>
+      </div>
+      <CampusMap :selected="building" compact />
+    </div>
+  </dialog>
+</template>
