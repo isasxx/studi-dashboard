@@ -3,19 +3,16 @@ import { ref, watch, onMounted, nextTick } from 'vue';
 import { BUILDINGS, PLAN_WIDTH, PLAN_HEIGHT } from '../campus';
 
 const props = defineProps({
-  // Hausnummer, die markiert wird, z. B. "6B" (oder null)
   selected: { type: String, default: null },
-  // true = kleine Ansicht, die immer ganz in den Rahmen passt (z. B. im Fenster beim Stundenplan)
   compact: { type: Boolean, default: false }
 });
 
 const emit = defineEmits(['select']);
 
-// Bereich, in dem sich der Plan auf schmalen Bildschirmen seitlich schieben lässt
 const scrollBox = ref(null);
 
 /**
- * Schiebt den Plan auf schmalen Bildschirmen so, dass das ausgewählte Haus in der Mitte ist.
+ * Scrollt den Plan zum ausgewählten Haus.
  */
 async function scrollToSelected() {
   await nextTick();
@@ -31,7 +28,6 @@ onMounted(scrollToSelected);
 </script>
 
 <template>
-  <!-- Lageplan der HWR mit runden, anklickbaren Hausnummern darüber -->
   <div ref="scrollBox" class="campus-scroll">
     <div class="plan" :class="{ compact }">
       <img src="/campus-plan.jpg" alt="Lageplan Campus Lichtenberg" :width="PLAN_WIDTH" :height="PLAN_HEIGHT">
@@ -50,7 +46,6 @@ onMounted(scrollToSelected);
           @keydown.enter.prevent="emit('select', b.id)"
           @keydown.space.prevent="emit('select', b.id)"
         >
-          <!-- Pulsierender Ring um das gesuchte Haus -->
           <circle v-if="selected === b.id" class="halo" r="60" />
           <circle class="tag" r="52" />
           <text y="15">{{ b.id }}</text>

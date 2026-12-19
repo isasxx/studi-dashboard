@@ -7,25 +7,21 @@ import { api } from '../api';
 const route = useRoute();
 const router = useRouter();
 
-// Gibt es eine ID in der Adresse, wird eine bestehende Karte bearbeitet
 const cardId = route.params.id;
 const isEdit = computed(() => Boolean(cardId));
 
-// Formularfelder
 const deckId = ref('');
 const question = ref('');
 const answer = ref('');
 const difficulty = ref('mittel');
 const status = ref('neu');
 
-// Stapel für die Auswahl und Zustand der Seite
 const decks = ref([]);
 const error = ref('');
 const saving = ref(false);
 
 /**
- * Prüft die Eingaben und speichert die Karte –
- * als neue Karte (POST /cards) oder als Änderung (PUT /cards/:id).
+ * Speichert eine neue oder geänderte Karte.
  */
 async function save() {
   error.value = '';
@@ -57,14 +53,12 @@ async function save() {
   }
 }
 
-// Brotkrumen: Stapel der Karte, z. B. Übersicht › Karten › Statistik › Karte bearbeiten
 watchEffect(() => setBreadcrumb({ insert: [{ title: decks.value.find(d => d.id === Number(deckId.value))?.title }] }));
 
 onMounted(async () => {
   try {
     decks.value = await api('/decks');
     if (isEdit.value) {
-      // Bestehende Karte laden und ins Formular übernehmen
       const card = await api(`/cards/${cardId}`);
       deckId.value = card.deckId;
       question.value = card.question;
@@ -72,7 +66,6 @@ onMounted(async () => {
       difficulty.value = card.difficulty;
       status.value = card.status;
     } else if (decks.value.length > 0) {
-      // Neue Karte: ersten Stapel vorauswählen
       deckId.value = decks.value[0].id;
     }
   } catch (e) {

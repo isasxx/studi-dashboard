@@ -4,18 +4,19 @@ const db = require('../db');
 const router = express.Router();
 
 /**
- * Sucht einen Stapel, der dem angemeldeten Nutzer gehört.
- * @param {number} id - ID des Stapels
- * @param {number} userId - ID des angemeldeten Nutzers
- * @returns {object|undefined} der Stapel, oder undefined wenn es ihn nicht gibt oder er jemand anderem gehört
+ * Sucht einen Stapel des angemeldeten Nutzers.
+ * @param {number} id ID des Stapels
+ * @param {number} userId ID des angemeldeten Nutzers
+ * @returns {object|undefined} gefundener Stapel oder undefined
  */
 function findOwnDeck(id, userId) {
   return db.prepare('SELECT * FROM decks WHERE id = ? AND userId = ?').get(id, userId);
 }
 
 /**
- * Liefert alle Stapel des angemeldeten Nutzers.
- * GET /decks
+ * Liefert alle Stapel des Nutzers. GET /decks
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.get('/', (req, res) => {
   const decks = db.prepare('SELECT * FROM decks WHERE userId = ? ORDER BY id').all(req.user.id);
@@ -23,8 +24,9 @@ router.get('/', (req, res) => {
 });
 
 /**
- * Legt einen neuen Stapel an.
- * POST /decks – Body: { "title": "...", "module": "..." }
+ * Legt einen neuen Stapel an. POST /decks
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.post('/', (req, res) => {
   const { title, module } = req.body;
@@ -38,8 +40,9 @@ router.post('/', (req, res) => {
 });
 
 /**
- * Ändert einen bestehenden Stapel.
- * PUT /decks/:id – Body: { "title": "...", "module": "..." }
+ * Ändert einen Stapel. PUT /decks/:id
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.put('/:id', (req, res) => {
   const id = Number(req.params.id);
@@ -55,8 +58,9 @@ router.put('/:id', (req, res) => {
 });
 
 /**
- * Löscht einen Stapel. Seine Karten löscht die Datenbank automatisch mit (ON DELETE CASCADE).
- * DELETE /decks/:id
+ * Löscht einen Stapel mit allen Karten. DELETE /decks/:id
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.delete('/:id', (req, res) => {
   const info = db

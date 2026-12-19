@@ -3,15 +3,14 @@ const db = require('../db');
 
 const router = express.Router();
 
-// Erlaubte Werte für Karten
 const DIFFICULTIES = ['leicht', 'mittel', 'schwer'];
 const STATUSES = ['neu', 'lernend', 'gelernt'];
 
 /**
  * Sucht eine Karte, deren Stapel dem angemeldeten Nutzer gehört.
- * @param {number} id - ID der Karte
- * @param {number} userId - ID des angemeldeten Nutzers
- * @returns {object|undefined} die Karte, oder undefined wenn es sie nicht gibt oder sie jemand anderem gehört
+ * @param {number} id ID der Karte
+ * @param {number} userId ID des angemeldeten Nutzers
+ * @returns {object|undefined} gefundene Karte oder undefined
  */
 function findOwnCard(id, userId) {
   return db
@@ -25,9 +24,9 @@ function findOwnCard(id, userId) {
 
 /**
  * Prüft die Eingaben für eine Karte.
- * @param {object} body - die mitgeschickten Daten
- * @param {number} userId - ID des angemeldeten Nutzers (der Stapel muss ihm gehören)
- * @returns {string|null} Fehlermeldung, oder null wenn alles passt
+ * @param {object} body übermittelte Daten
+ * @param {number} userId ID des angemeldeten Nutzers
+ * @returns {string|null} Fehlermeldung oder null bei gültigen Eingaben
  */
 function validateCard(body, userId) {
   if (!body.question || !body.answer) {
@@ -49,8 +48,9 @@ function validateCard(body, userId) {
 }
 
 /**
- * Liefert die Karten des angemeldeten Nutzers mit Filter und Pagination.
- * GET /cards?deck=1&difficulty=schwer&status=neu&q=median&page=1&size=10
+ * Liefert die Karten des Nutzers mit Filter nach Stapel, Schwierigkeit, Status und Suchtext sowie Pagination. GET /cards
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.get('/', (req, res) => {
   const { deck, difficulty, status, q } = req.query;
@@ -61,7 +61,6 @@ router.get('/', (req, res) => {
     return res.status(400).json({ error: 'page und size müssen mindestens 1 sein' });
   }
 
-  // Immer nur Karten aus den eigenen Stapeln, dazu die mitgeschickten Filter
   const conditions = ['deckId IN (SELECT id FROM decks WHERE userId = ?)'];
   const params = [req.user.id];
   if (deck) {
@@ -82,7 +81,6 @@ router.get('/', (req, res) => {
   }
   const where = 'WHERE ' + conditions.join(' AND ');
 
-  // Gesamtzahl (für die Seitenanzeige im Frontend) und den Ausschnitt der aktuellen Seite holen
   const total = db.prepare(`SELECT COUNT(*) AS n FROM cards ${where}`).get(...params).n;
   const data = db
     .prepare(`SELECT * FROM cards ${where} ORDER BY id LIMIT ? OFFSET ?`)
@@ -92,8 +90,9 @@ router.get('/', (req, res) => {
 });
 
 /**
- * Liefert eine einzelne Karte.
- * GET /cards/:id
+ * Liefert eine einzelne Karte. GET /cards/:id
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.get('/:id', (req, res) => {
   const card = findOwnCard(Number(req.params.id), req.user.id);
@@ -104,8 +103,9 @@ router.get('/:id', (req, res) => {
 });
 
 /**
- * Legt eine neue Karte an.
- * POST /cards – Body: { deckId, question, answer, difficulty?, status? }
+ * Legt eine neue Karte an. POST /cards
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.post('/', (req, res) => {
   const error = validateCard(req.body, req.user.id);
@@ -120,8 +120,9 @@ router.post('/', (req, res) => {
 });
 
 /**
- * Ändert eine Karte
- * PUT /cards/:id – Body: { deckId, question, answer, difficulty?, status? }
+ * Ändert eine Karte. PUT /cards/:id
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.put('/:id', (req, res) => {
   const id = Number(req.params.id);
@@ -141,8 +142,9 @@ router.put('/:id', (req, res) => {
 });
 
 /**
- * Löscht eine Karte.
- * DELETE /cards/:id
+ * Löscht eine Karte. DELETE /cards/:id
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.delete('/:id', (req, res) => {
   const id = Number(req.params.id);

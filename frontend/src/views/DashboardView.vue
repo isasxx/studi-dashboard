@@ -8,23 +8,20 @@ import CampusMap from '../components/CampusMap.vue';
 
 const user = getAuth();
 
-// Daten der Seite
 const decks = ref([]);
 const history = ref(getHistory());
 const error = ref('');
 
-// Heutige Veranstaltungen aus dem Stundenplan
-const today = ref(null); // null = lädt noch, sonst { configured, events }
+const today = ref(null);
 const todayError = ref('');
 
-// Kleiner Campusplan: markiertes Haus und der Raum, von dem es kommt
 const selectedHouse = ref(null);
 const selectedRoom = ref('');
 const campusSection = ref(null);
 
 /**
- * Markiert ein Haus auf dem Campusplan (nochmal antippen hebt die Markierung auf).
- * @param {string} id - Hausnummer, z. B. "6B"
+ * Markiert ein Haus auf dem Campusplan oder hebt die Markierung auf.
+ * @param {string} id Hausnummer
  */
 function selectHouse(id) {
   selectedHouse.value = selectedHouse.value === id ? null : id;
@@ -32,8 +29,8 @@ function selectHouse(id) {
 }
 
 /**
- * Zeigt das Haus eines Raums auf dem Campusplan und scrollt dorthin.
- * @param {string} room - z. B. "6B.052 (IT-L)"
+ * Markiert das Haus eines Raums auf dem Campusplan.
+ * @param {string} room Raumangabe
  */
 async function showRoom(room) {
   selectedHouse.value = buildingFromRoom(room);
@@ -43,8 +40,8 @@ async function showRoom(room) {
 }
 
 /**
- * Löscht einen Eintrag aus dem Lernverlauf und aktualisiert die Anzeige.
- * @param {string} id
+ * Löscht einen Eintrag aus dem Lernverlauf.
+ * @param {string} id ID des Eintrags
  */
 function removeSession(id) {
   deleteSession(id);
@@ -52,9 +49,9 @@ function removeSession(id) {
 }
 
 /**
- * Formatiert ein Datum (JJJJ-MM-TT) deutsch (TT.MM.JJJJ).
- * @param {string} iso
- * @returns {string}
+ * Formatiert ein Datum im Format TT.MM.JJJJ.
+ * @param {string} iso Datum im ISO Format
+ * @returns {string} formatiertes Datum
  */
 function formatDate(iso) {
   const [y, m, d] = iso.split('-');
@@ -62,26 +59,25 @@ function formatDate(iso) {
 }
 
 /**
- * Datum im Format JJJJ-MM-TT in deutscher Ortszeit.
- * @param {Date} date
- * @returns {string}
+ * Wandelt ein Datum in ein ISO Datum in deutscher Ortszeit um.
+ * @param {Date} date Datum
+ * @returns {string} ISO Datum
  */
 function isoDate(date) {
   return date.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
 }
 
 /**
- * Uhrzeit (HH:MM) aus einem ISO-Zeitstempel.
- * @param {string} iso
- * @returns {string}
+ * Formatiert die Uhrzeit eines Zeitstempels.
+ * @param {string} iso Zeitstempel im ISO Format
+ * @returns {string} Uhrzeit im Format HH:MM
  */
 function formatTime(iso) {
   return new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
 }
 
 /**
- * Lädt die Veranstaltungen von heute aus dem Stundenplan.
- * Es wird ein Tag mehr abgefragt und dann auf heute gefiltert, damit Zeitzonen nichts verschieben.
+ * Lädt die heutigen Veranstaltungen aus dem Stundenplan.
  */
 async function loadToday() {
   const now = new Date();
@@ -97,7 +93,6 @@ async function loadToday() {
   }
 }
 
-// Beim Öffnen der Seite die Stapel und den heutigen Stundenplan laden
 onMounted(async () => {
   loadToday();
   try {

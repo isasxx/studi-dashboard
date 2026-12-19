@@ -5,8 +5,9 @@ const db = require('../db');
 const router = express.Router();
 
 /**
- * Legt ein neues Konto an.
- * POST /auth/register – Body: { "name": "...", "email": "...", "password": "..." }
+ * Legt ein neues Konto an. POST /auth/register
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.post('/register', (req, res) => {
   const { name, email, password } = req.body;
@@ -25,7 +26,6 @@ router.post('/register', (req, res) => {
     return res.status(409).json({ error: 'Diese E-Mail ist schon registriert' });
   }
 
-  // Passwort nie im Klartext speichern – nur den Hash
   const passwordHash = bcrypt.hashSync(password, 10);
   const info = db
     .prepare('INSERT INTO users (email, name, passwordHash) VALUES (?, ?, ?)')
@@ -35,9 +35,9 @@ router.post('/register', (req, res) => {
 });
 
 /**
- * Prüft E-Mail und Passwort.
- * POST /auth/login – Body: { "email": "...", "password": "..." }
- * Das Frontend schickt die Zugangsdaten danach bei jeder Anfrage per Basic Auth mit.
+ * Prüft Mailadresse und Passwort. POST /auth/login
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.post('/login', (req, res) => {
   const { email, password } = req.body;

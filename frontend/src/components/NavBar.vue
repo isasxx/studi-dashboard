@@ -6,7 +6,6 @@ import { getAuth, clearAuth } from '../api';
 const router = useRouter();
 const user = getAuth();
 
-// Seitenleiste links (☰): Links zu den HWR-Portalen und zum Impressum
 const drawer = ref(null);
 const HWR_LINKS = [
   { title: 'OpenXchange', text: 'E-Mail', url: 'https://webmail.stud.hwr-berlin.de/appsuite/signin' },
@@ -15,7 +14,7 @@ const HWR_LINKS = [
 ];
 
 /**
- * Öffnet die Seitenleiste. Sie ist ein <dialog>: Esc schließt sie, und die Tastatur bleibt darin.
+ * Öffnet die Seitenleiste.
  */
 function openDrawer() {
   drawer.value.showModal();
@@ -29,15 +28,15 @@ function closeDrawer() {
 }
 
 /**
- * Schließt die Seitenleiste, wenn man auf den abgedunkelten Bereich daneben tippt.
- * @param {MouseEvent} event
+ * Schließt die Seitenleiste bei einem Klick neben die Leiste.
+ * @param {MouseEvent} event Klick
  */
 function onDrawerClick(event) {
   if (event.target === drawer.value) closeDrawer();
 }
 
 /**
- * Meldet die Person ab und geht zur Login-Seite.
+ * Meldet den Nutzer ab und öffnet die Anmeldeseite.
  */
 function logout() {
   clearAuth();

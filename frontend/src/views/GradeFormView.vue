@@ -8,26 +8,22 @@ import { VALID_GRADES, formatGrade } from '../grades';
 const route = useRoute();
 const router = useRouter();
 
-// Gibt es eine ID in der Adresse, wird eine bestehende Note bearbeitet
 const gradeId = Number(route.params.id) || null;
 const isEdit = computed(() => gradeId !== null);
 
-// Formularfelder.
-// result ist entweder eine Note als Text ("1.3") oder "pass"/"fail" für unbenotete Module.
 const moduleId = ref('');
 const result = ref('2');
 const attempt = ref(1);
 const date = ref('');
 
-// Modulkatalog für die Auswahl und Zustand der Seite
 const modules = ref([]);
 const error = ref('');
 const saving = ref(false);
 
 /**
- * Wandelt die Auswahl im Feld "Ergebnis" in die Daten für das Backend um.
- * @param {string} value - "pass", "fail" oder eine Note wie "1.3"
- * @returns {{grade: number|null, passed?: boolean}}
+ * Wandelt die Auswahl im Feld Ergebnis in die Daten für das Backend um.
+ * @param {string} value ausgewähltes Ergebnis
+ * @returns {{grade: number|null, passed?: boolean}} Daten für das Backend
  */
 function toGradeData(value) {
   if (value === 'pass') return { grade: null, passed: true };
@@ -36,7 +32,7 @@ function toGradeData(value) {
 }
 
 /**
- * Speichert die Note – als neue Note (POST /grades) oder als Änderung (PUT /grades/:id).
+ * Speichert eine neue oder geänderte Note.
  */
 async function save() {
   error.value = '';
@@ -67,14 +63,12 @@ async function save() {
   }
 }
 
-// Brotkrumen: gewähltes Modul, z. B. Übersicht › Noten › Datenbanken › Note bearbeiten
 watchEffect(() => setBreadcrumb({ insert: [{ title: modules.value.find(m => m.id === Number(moduleId.value))?.name }] }));
 
 onMounted(async () => {
   try {
     modules.value = await api('/modules');
     if (isEdit.value) {
-      // Bestehende Note aus der Liste holen und ins Formular übernehmen
       const all = await api('/grades');
       const existing = all.find(g => g.id === gradeId);
       if (!existing) {

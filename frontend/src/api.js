@@ -1,9 +1,8 @@
-// Schlüssel, unter dem die Zugangsdaten im Browser gespeichert werden
 const STORAGE_KEY = 'auth';
 
 /**
  * Liest die gespeicherten Zugangsdaten.
- * @returns {{email: string, password: string, name: string} | null}
+ * @returns {{email: string, password: string, name: string}|null} Zugangsdaten oder null
  */
 export function getAuth() {
   try {
@@ -14,24 +13,24 @@ export function getAuth() {
 }
 
 /**
- * Speichert die Zugangsdaten für die aktuelle Sitzung (bis der Tab geschlossen wird).
- * @param {{email: string, password: string, name: string}} auth
+ * Speichert die Zugangsdaten für die aktuelle Sitzung.
+ * @param {{email: string, password: string, name: string}} auth Zugangsdaten
  */
 export function setAuth(auth) {
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify(auth));
 }
 
 /**
- * Löscht die Zugangsdaten (Abmelden).
+ * Löscht die gespeicherten Zugangsdaten.
  */
 export function clearAuth() {
   sessionStorage.removeItem(STORAGE_KEY);
 }
 
 /**
- * Wandelt Text in Base64 um – auch mit Umlauten.
- * @param {string} text
- * @returns {string}
+ * Wandelt Text in Base64 um.
+ * @param {string} text Text
+ * @returns {string} Text in Base64
  */
 function toBase64(text) {
   const bytes = new TextEncoder().encode(text);
@@ -39,12 +38,11 @@ function toBase64(text) {
 }
 
 /**
- * Schickt eine Anfrage an das Backend und gibt die JSON-Antwort zurück.
- * Hängt automatisch die Zugangsdaten (Basic Auth) an, wenn jemand angemeldet ist.
- * @param {string} path - z. B. '/decks'
- * @param {{method?: string, body?: object}} [options]
- * @returns {Promise<any>} die Antwort des Servers, oder null bei 204
- * @throws {Error} mit der Fehlermeldung des Servers, wenn der Status kein Erfolg ist
+ * Sendet eine Anfrage mit Basic Auth an das Backend.
+ * @param {string} path Pfad des Endpoints
+ * @param {{method?: string, body?: object}} [options] Methode und Body
+ * @returns {Promise<any>} Antwort des Servers
+ * @throws {Error} Fehlermeldung des Servers
  */
 export async function api(path, { method = 'GET', body } = {}) {
   const headers = {};

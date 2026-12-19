@@ -4,15 +4,13 @@ import { RouterLink } from 'vue-router';
 import { api } from '../api';
 import { formatGrade } from '../grades';
 
-// Eingabe und Ergebnis
 const target = ref(2.0);
 const result = ref(null);
 const openModules = ref([]);
 const error = ref('');
 
 /**
- * Fragt beim Backend nach, welche Durchschnittsnote für den Zielschnitt nötig ist
- * (GET /grades/summary?target=…).
+ * Berechnet die nötige Durchschnittsnote für den Zielschnitt.
  */
 async function calculate() {
   error.value = '';
@@ -24,7 +22,6 @@ async function calculate() {
   }
 }
 
-// Verständlicher Satz zum Ergebnis
 const message = computed(() => {
   const goal = result.value?.goal;
   if (!goal) return '';
@@ -44,7 +41,6 @@ const message = computed(() => {
 
 onMounted(async () => {
   try {
-    // Offene Module = alle Module ohne bestandene Note (GET /modules, GET /grades)
     const modules = await api('/modules');
     const passed = await api('/grades?status=bestanden');
     const passedIds = new Set(passed.map(g => g.moduleId));

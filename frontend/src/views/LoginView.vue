@@ -5,14 +5,13 @@ import { api, setAuth } from '../api';
 
 const router = useRouter();
 
-// Formularfelder und Zustand der Seite
 const email = ref('');
 const password = ref('');
 const error = ref('');
 const loading = ref(false);
 
 /**
- * Meldet die Person an und leitet bei Erfolg zum Dashboard weiter.
+ * Meldet den Nutzer an und öffnet das Dashboard.
  */
 async function submit() {
   error.value = '';

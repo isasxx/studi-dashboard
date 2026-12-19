@@ -3,22 +3,21 @@ const db = require('../db');
 
 const router = express.Router();
 
-// Gültige Noten nach deutschem System
 const VALID_GRADES = [1.0, 1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3, 3.7, 4.0, 5.0];
 
 /**
- * Rundet auf zwei Nachkommastellen.
- * @param {number} x
- * @returns {number}
+ * Rundet eine Zahl auf zwei Nachkommastellen.
+ * @param {number} x Zahl
+ * @returns {number} gerundete Zahl
  */
 function round2(x) {
   return Math.round(x * 100) / 100;
 }
 
 /**
- * Berechnet den ECTS-gewichteten Durchschnitt.
- * @param {Array<{grade: number, ects: number}>} entries - nur benotete Einträge
- * @returns {number|null} Durchschnitt, oder null wenn es keine Einträge gibt
+ * Berechnet den nach ECTS gewichteten Durchschnitt.
+ * @param {Array<{grade: number, ects: number}>} entries benotete Einträge
+ * @returns {number|null} Durchschnitt oder null ohne Einträge
  */
 function weightedAverage(entries) {
   const ects = entries.reduce((sum, e) => sum + e.ects, 0);
@@ -29,10 +28,8 @@ function weightedAverage(entries) {
 
 /**
  * Prüft die Eingaben für eine Note und bereitet sie zum Speichern auf.
- * Erlaubt sind entweder eine Note (grade) oder – für unbenotete Module –
- * grade: null zusammen mit passed: true/false.
- * @param {object} body - die mitgeschickten Daten
- * @returns {{error: string} | {grade: number|null, passed: number}}
+ * @param {object} body übermittelte Daten
+ * @returns {{error: string}|{grade: number|null, passed: number}} Fehler oder geprüfte Daten
  */
 function parseGrade(body) {
   const module = db.prepare('SELECT id FROM modules WHERE id = ?').get(Number(body.moduleId));
@@ -43,7 +40,6 @@ function parseGrade(body) {
     return { error: 'attempt muss 1, 2, 3 oder 4 sein' };
   }
 
-  // Unbenotet: nur bestanden oder nicht bestanden
   if (body.grade === null || body.grade === undefined) {
     if (typeof body.passed !== 'boolean') {
       return { error: 'Ohne Note muss passed (true oder false) angegeben werden' };
@@ -51,7 +47,6 @@ function parseGrade(body) {
     return { grade: null, passed: body.passed ? 1 : 0 };
   }
 
-  // Benotet: Note prüfen, bestanden ergibt sich aus der Note
   const grade = Number(body.grade);
   if (!VALID_GRADES.includes(grade)) {
     return { error: 'grade muss eine gültige Note sein (1.0, 1.3, … 4.0 oder 5.0)' };
@@ -60,9 +55,9 @@ function parseGrade(body) {
 }
 
 /**
- * Lädt alle Noten des Nutzers zusammen mit den Moduldaten.
- * @param {number} userId
- * @returns {Array<object>}
+ * Lädt alle Noten eines Nutzers mit den Daten des Moduls.
+ * @param {number} userId ID des Nutzers
+ * @returns {Array<object>} Noten
  */
 function loadGrades(userId) {
   return db
@@ -82,8 +77,9 @@ function loadGrades(userId) {
 }
 
 /**
- * Liefert die eigenen Noten, optional gefiltert nach Semester und Status.
- * GET /grades?semester=2&status=bestanden
+ * Liefert die Noten des Nutzers, optional gefiltert nach Semester und Status. GET /grades
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.get('/', (req, res) => {
   const { semester, status } = req.query;
@@ -94,15 +90,14 @@ router.get('/', (req, res) => {
 });
 
 /**
- * Liefert die Auswertung: Schnitt, ECTS-Fortschritt
- * und – mit ?target=2.0 – die nötige Durchschnittsnote in den offenen Modulen.
- * GET /grades/summary?target=2.0
+ * Liefert Schnitt, ECTS Fortschritt und die nötige Note für einen Zielschnitt. GET /grades/summary
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.get('/summary', (req, res) => {
   const grades = loadGrades(req.user.id);
   const modules = db.prepare('SELECT * FROM modules').all();
 
-  // Bestandene Module zählen für die ECTS, in den Schnitt gehen nur die benoteten
   const passed = grades.filter(g => g.passed);
   const passedGraded = passed.filter(g => g.graded);
   const passedIds = new Set(passed.map(g => g.moduleId));
@@ -121,7 +116,6 @@ router.get('/summary', (req, res) => {
     openModules: openModules.length
   };
 
-  // Zielschnitt: Welche Durchschnittsnote braucht man in den offenen Modulen?
   if (req.query.target !== undefined) {
     const target = Number(req.query.target);
     if (!(target >= 1.0 && target <= 4.0)) {
@@ -141,9 +135,9 @@ router.get('/summary', (req, res) => {
 });
 
 /**
- * Trägt eine Note ein.
- * POST /grades – Body: { moduleId, grade, attempt?, date? }
- * Für unbenotete Module: { moduleId, grade: null, passed: true|false, attempt?, date? }
+ * Trägt eine Note ein. POST /grades
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.post('/', (req, res) => {
   const parsed = parseGrade(req.body);
@@ -159,8 +153,9 @@ router.post('/', (req, res) => {
 });
 
 /**
- * Ändert eine Note.
- * PUT /grades/:id – Body wie bei POST
+ * Ändert eine Note. PUT /grades/:id
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.put('/:id', (req, res) => {
   const id = Number(req.params.id);
@@ -180,8 +175,9 @@ router.put('/:id', (req, res) => {
 });
 
 /**
- * Löscht eine Note.
- * DELETE /grades/:id
+ * Löscht eine Note. DELETE /grades/:id
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.delete('/:id', (req, res) => {
   const info = db

@@ -14,10 +14,6 @@ import GoalView from './views/GoalView.vue';
 import TimetableView from './views/TimetableView.vue';
 import ImpressumView from './views/ImpressumView.vue';
 
-// Alle Seiten der App. "public: true" heißt: auch ohne Anmeldung erreichbar.
-// "title" steht im Browser-Tab (wichtig für Barrierefreiheit: jede Seite hat einen eigenen Titel).
-// "parent" ist die übergeordnete Seite – daraus entstehen die Brotkrumen (z. B. Übersicht › Karten › Karte anlegen).
-// "wide" = breite Seite (Stundenplan), damit die Brotkrumen bündig darüber stehen.
 const routes = [
   { path: '/login', component: LoginView, meta: { public: true, title: 'Anmelden' } },
   { path: '/register', component: RegisterView, meta: { public: true, title: 'Registrieren' } },
@@ -33,7 +29,6 @@ const routes = [
   { path: '/grades/goal', component: GoalView, meta: { title: 'Zielschnitt', parent: '/grades' } },
   { path: '/timetable', component: TimetableView, meta: { title: 'Stundenplan', parent: '/', wide: true } },
   { path: '/impressum', component: ImpressumView, meta: { public: true, title: 'Impressum' } },
-  // Unbekannte Adressen (z. B. der alte Link /campus) führen zur Übersicht
   { path: '/:pathMatch(.*)*', redirect: '/' }
 ];
 
@@ -42,15 +37,13 @@ const router = createRouter({
   routes
 });
 
-// Vor jedem Seitenwechsel: Wer nicht angemeldet ist, landet auf der Login-Seite
 router.beforeEach(to => {
-  setBreadcrumb(); // Zusätze der vorigen Seite löschen
+  setBreadcrumb();
   if (!to.meta.public && !getAuth()) {
     return '/login';
   }
 });
 
-// Nach jedem Seitenwechsel: Titel im Browser-Tab anpassen
 router.afterEach(to => {
   document.title = to.meta.title ? `${to.meta.title} · HWR Studi-Dashboard` : 'HWR Studi-Dashboard';
 });

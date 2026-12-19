@@ -4,8 +4,9 @@ const db = require('../db');
 const router = express.Router();
 
 /**
- * Liefert den Modulkatalog, optional nach Semester gefiltert.
- * GET /modules?semester=2
+ * Liefert den Modulkatalog, optional gefiltert nach Semester. GET /modules
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.get('/', (req, res) => {
   const { semester } = req.query;

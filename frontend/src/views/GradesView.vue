@@ -4,24 +4,20 @@ import { RouterLink } from 'vue-router';
 import { api } from '../api';
 import { formatGrade } from '../grades';
 
-// Daten vom Backend
 const grades = ref([]);
 const summary = ref(null);
 const semesters = ref([]);
 const error = ref('');
 
-// Filter
 const semester = ref('');
 const status = ref('');
 
-// Löschen: welche Note auf "Wirklich löschen?" wartet
 const confirmDeleteId = ref(null);
 
-// Fortschrittsbalken in Prozent
 const progressPercent = computed(() => Math.round((summary.value?.progress || 0) * 100));
 
 /**
- * Lädt die Noten mit den aktuellen Filtern (GET /grades) und die Auswertung (GET /grades/summary).
+ * Lädt die Noten mit den gewählten Filtern und die Auswertung.
  */
 async function load() {
   error.value = '';
@@ -38,8 +34,8 @@ async function load() {
 }
 
 /**
- * Löscht eine Note (DELETE /grades/:id) und lädt alles neu.
- * @param {number} id
+ * Löscht eine Note und lädt die Daten neu.
+ * @param {number} id ID der Note
  */
 async function deleteGrade(id) {
   try {
@@ -55,7 +51,6 @@ watch([semester, status], load);
 
 onMounted(async () => {
   try {
-    // Semester für den Filter aus dem Modulkatalog ableiten (GET /modules)
     const modules = await api('/modules');
     semesters.value = [...new Set(modules.map(m => m.semester))].sort((a, b) => a - b);
   } catch (e) {
@@ -75,7 +70,6 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- Auswertung -->
     <section v-if="summary" class="stats">
       <div class="card stat">
         <span class="muted">Notenschnitt</span>

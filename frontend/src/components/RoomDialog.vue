@@ -4,17 +4,14 @@ import { buildingFromRoom } from '../campus';
 import CampusMap from './CampusMap.vue';
 
 const props = defineProps({
-  // Raum, der angezeigt wird, z. B. "6B.052 (IT-L)" – null = Fenster geschlossen
   room: { type: String, default: null }
 });
 
 const emit = defineEmits(['close']);
 
-// Das <dialog>-Element des Browsers: legt sich über die Seite, Esc schließt es
 const dialog = ref(null);
 const building = computed(() => buildingFromRoom(props.room));
 
-// Fenster öffnen, sobald ein Raum gesetzt ist, und schließen, wenn er wieder null ist
 watch(() => props.room, async room => {
   await nextTick();
   if (room && !dialog.value.open) dialog.value.showModal();
@@ -22,8 +19,8 @@ watch(() => props.room, async room => {
 });
 
 /**
- * Schließt das Fenster, wenn man auf den abgedunkelten Bereich daneben tippt.
- * @param {MouseEvent} event
+ * Schließt das Fenster bei einem Klick neben das Fenster.
+ * @param {MouseEvent} event Klick
  */
 function onBackdropClick(event) {
   if (event.target === dialog.value) dialog.value.close();

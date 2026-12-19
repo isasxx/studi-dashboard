@@ -3,16 +3,10 @@ const bcrypt = require('bcryptjs');
 const path = require('path');
 const moduleCatalog = require('./modules');
 
-/**
- * Verbindung zur SQLite-Datenbank.
- * Die Datei studi.db liegt im backend-Ordner und wird beim ersten Start automatisch angelegt.
- */
 const db = new Database(path.join(__dirname, 'studi.db'));
 
-// Fremdschlüssel einschalten (sonst ignoriert SQLite "ON DELETE CASCADE")
 db.pragma('foreign_keys = ON');
 
-// Tabellen anlegen, falls es sie noch nicht gibt
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -62,7 +56,6 @@ db.exec(`
   );
 `);
 
-// Modulkatalog einmalig einlesen (gilt für alle Nutzer)
 const moduleCount = db.prepare('SELECT COUNT(*) AS n FROM modules').get().n;
 if (moduleCount === 0) {
   const insertModule = db.prepare('INSERT INTO modules (name, semester, ects) VALUES (?, ?, ?)');
@@ -71,8 +64,6 @@ if (moduleCount === 0) {
   }
 }
 
-// Beispieldaten nur einfügen, wenn die Datenbank noch leer ist.
-// Es gibt einen Demo-Account zum Ausprobieren: demo@example.com / demo1234
 const userCount = db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
 if (userCount === 0) {
   const demo = db

@@ -2,13 +2,11 @@
 import { RouterLink } from 'vue-router';
 import { getAuth } from '../api';
 
-// Verantwortliche Personen mit ihrer HWR-E-Mail-Adresse
 const AUTHORS = [
   { name: 'Isabelle Stranz', role: 'Studierende Informatik (B.Sc.)', email: 's_stranz@stud.hwr-berlin.de' },
   { name: 'Henry Wilde', role: 'Studierender Informatik (B.Sc.)', email: 's_wilde@stud.hwr-berlin.de' }
 ];
 
-// Angemeldet? Dann führt "Zurück" zum Dashboard, sonst zum Login
 const backLink = getAuth() ? '/' : '/login';
 </script>
 

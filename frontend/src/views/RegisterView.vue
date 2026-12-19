@@ -5,7 +5,6 @@ import { api, setAuth } from '../api';
 
 const router = useRouter();
 
-// Formularfelder und Zustand der Seite
 const name = ref('');
 const email = ref('');
 const password = ref('');
@@ -14,7 +13,7 @@ const error = ref('');
 const loading = ref(false);
 
 /**
- * Prüft die Eingaben, legt das Konto an und meldet die Person direkt an.
+ * Prüft die Eingaben, legt das Konto an und meldet den Nutzer an.
  */
 async function submit() {
   error.value = '';

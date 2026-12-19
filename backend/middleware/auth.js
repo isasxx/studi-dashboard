@@ -2,29 +2,24 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
 
-// bcrypt ist absichtlich langsam (Schutz gegen das Durchprobieren von Passwörtern).
-// Damit nicht jede einzelne Anfrage darauf warten muss, merkt sich der Server für
-// 10 Minuten, dass diese Zugangsdaten schon geprüft wurden – nur im Arbeitsspeicher,
-// und nur als Hash, nie das Passwort selbst.
 const CACHE_MS = 10 * 60 * 1000;
-const verified = new Map(); // userId -> { token, expires }
+const verified = new Map();
 
 /**
- * Fingerabdruck aus Passwort und gespeichertem Hash. Ändert sich das Passwort,
- * passt der Fingerabdruck nicht mehr und es wird wieder mit bcrypt geprüft.
- * @param {string} password
- * @param {string} passwordHash
- * @returns {Buffer}
+ * Berechnet einen Fingerabdruck aus Passwort und gespeichertem Hash.
+ * @param {string} password Passwort aus der Anfrage
+ * @param {string} passwordHash gespeicherter Hash des Nutzers
+ * @returns {Buffer} SHA256 Fingerabdruck
  */
 function fingerprint(password, passwordHash) {
   return crypto.createHash('sha256').update(`${password}:${passwordHash}`).digest();
 }
 
 /**
- * Prüft das Passwort: erst im Zwischenspeicher, sonst mit bcrypt.
- * @param {{id: number, passwordHash: string}} user
- * @param {string} password
- * @returns {boolean}
+ * Prüft das Passwort zuerst im Zwischenspeicher und sonst mit bcrypt.
+ * @param {{id: number, passwordHash: string}} user Nutzer aus der Datenbank
+ * @param {string} password Passwort aus der Anfrage
+ * @returns {boolean} true bei korrektem Passwort
  */
 function checkPassword(user, password) {
   const token = fingerprint(password, user.passwordHash);
@@ -40,12 +35,10 @@ function checkPassword(user, password) {
 }
 
 /**
- * Prüft die Anmeldung per HTTP Basic Auth.
- * Erwartet den Header "Authorization: Basic <base64(email:passwort)>".
- * Bei Erfolg steht der angemeldete Nutzer danach in req.user, sonst antwortet sie mit 401.
- * @param {import('express').Request} req
- * @param {import('express').Response} res
- * @param {import('express').NextFunction} next - ruft den eigentlichen Endpoint auf
+ * Prüft die Anmeldung per HTTP Basic Auth und speichert den angemeldeten Nutzer in req.user.
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
+ * @param {import('express').NextFunction} next Aufruf des nächsten Handlers
  */
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
@@ -53,7 +46,6 @@ function requireAuth(req, res, next) {
     return unauthorized(res);
   }
 
-  // "Basic ZGVtb0BleGFtcGxlLmNvbTpkZW1vMTIzNA==" -> "demo@example.com:demo1234"
   const decoded = Buffer.from(header.slice(6), 'base64').toString('utf8');
   const separator = decoded.indexOf(':');
   const email = decoded.slice(0, separator);
@@ -69,8 +61,8 @@ function requireAuth(req, res, next) {
 }
 
 /**
- * Antwortet mit 401 Unauthorized.
- * @param {import('express').Response} res
+ * Antwortet mit Status 401 und dem Header WWW Authenticate.
+ * @param {import('express').Response} res Antwort
  */
 function unauthorized(res) {
   res.set('WWW-Authenticate', 'Basic realm="Studi-Dashboard"');

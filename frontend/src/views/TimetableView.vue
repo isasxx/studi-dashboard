@@ -5,16 +5,12 @@ import { api } from '../api';
 import { buildingFromRoom } from '../campus';
 import RoomDialog from '../components/RoomDialog.vue';
 
-// Raum, dessen Haus gerade im kleinen Campus-Fenster gezeigt wird (null = Fenster zu)
 const openRoom = ref(null);
 
-// Höhe einer Stunde im Wochenraster (Pixel)
 const HOUR_HEIGHT = 60;
 
-// Alle wie viele Minuten die offene Seite die Daten neu abfragt
 const RELOAD_MINUTES = 5;
 
-// Farben für die Module (Hintergrund, Rand)
 const COLORS = [
   ['#fde8eb', '#c8102e'],
   ['#e6effb', '#2b6cb0'],
@@ -24,7 +20,6 @@ const COLORS = [
   ['#e3f4f5', '#2c7a7b']
 ];
 
-// Abkürzungen der HWR für die Art der Veranstaltung
 const TYPE_LABELS = {
   SU: 'Seminaristischer Unterricht',
   V: 'Vorlesung',
@@ -32,17 +27,14 @@ const TYPE_LABELS = {
   Ü: 'Übung'
 };
 
-// Daten vom Backend
 const timetable = ref(null);
 const error = ref('');
 const loading = ref(false);
 
-// Kursauswahl
 const courses = ref([]);
 const choosing = ref(false);
 const savingId = ref(null);
 
-// Kurse nach Semester gruppiert, z. B. [{ semester: 1, courses: [Kurs A, Kurs B] }, …]
 const coursesBySemester = computed(() => {
   const groups = [];
   for (const course of courses.value) {
@@ -56,26 +48,25 @@ const coursesBySemester = computed(() => {
   return groups;
 });
 
-// Montag der angezeigten Woche
 const weekStart = ref(mondayOf(new Date()));
 
 /**
- * Liefert den Montag (00:00 Uhr) der Woche, in der ein Datum liegt.
- * @param {Date} date
- * @returns {Date}
+ * Liefert den Montag der Woche eines Datums.
+ * @param {Date} date Datum
+ * @returns {Date} Montag 00:00 Uhr
  */
 function mondayOf(date) {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const weekday = (d.getDay() + 6) % 7; // Montag = 0 … Sonntag = 6
+  const weekday = (d.getDay() + 6) % 7;
   d.setDate(d.getDate() - weekday);
   return d;
 }
 
 /**
  * Verschiebt ein Datum um eine Anzahl Tage.
- * @param {Date} date
- * @param {number} days
- * @returns {Date} ein neues Datum
+ * @param {Date} date Datum
+ * @param {number} days Anzahl Tage
+ * @returns {Date} neues Datum
  */
 function addDays(date, days) {
   const d = new Date(date);
@@ -84,9 +75,9 @@ function addDays(date, days) {
 }
 
 /**
- * Wandelt ein Datum in den Text JJJJ-MM-TT um (lokale Zeit).
- * @param {Date} date
- * @returns {string}
+ * Wandelt ein Datum in ein ISO Datum in lokaler Zeit um.
+ * @param {Date} date Datum
+ * @returns {string} ISO Datum
  */
 function isoDate(date) {
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -95,18 +86,18 @@ function isoDate(date) {
 }
 
 /**
- * Formatiert eine Uhrzeit, z. B. "09:15".
- * @param {string} iso
- * @returns {string}
+ * Formatiert die Uhrzeit eines Zeitstempels.
+ * @param {string} iso Zeitstempel im ISO Format
+ * @returns {string} Uhrzeit im Format HH:MM
  */
 function formatTime(iso) {
   return new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 }
 
 /**
- * Minuten seit Mitternacht, z. B. 09:15 -> 555.
- * @param {string} iso
- * @returns {number}
+ * Berechnet die Minuten seit Mitternacht.
+ * @param {string} iso Zeitstempel im ISO Format
+ * @returns {number} Minuten seit Mitternacht
  */
 function minutesOfDay(iso) {
   const d = new Date(iso);
@@ -114,9 +105,9 @@ function minutesOfDay(iso) {
 }
 
 /**
- * Wählt eine feste Farbe pro Modul, damit dasselbe Modul immer gleich aussieht.
- * @param {{code: string, title: string}} event
- * @returns {{background: string, borderColor: string}}
+ * Wählt die Farbe eines Moduls.
+ * @param {{code: string, title: string}} event Termin
+ * @returns {{background: string, borderColor: string}} Farben des Moduls
  */
 function colorOf(event) {
   const key = event.code || event.title;
@@ -127,11 +118,10 @@ function colorOf(event) {
 }
 
 /**
- * Ordnet die Termine eines Tages im Raster an.
- * Überschneiden sich Termine, werden sie nebeneinander gesetzt.
- * @param {Array<object>} events - Termine eines Tages
- * @param {number} startHour - erste Stunde des Rasters
- * @returns {Array<object>} Termine mit Positionsangaben (style)
+ * Ordnet die Termine eines Tages im Raster an und setzt überschneidende Termine nebeneinander.
+ * @param {Array<object>} events Termine des Tages
+ * @param {number} startHour erste Stunde des Rasters
+ * @returns {Array<object>} Termine mit Position
  */
 function layoutDay(events, startHour) {
   const sorted = events
@@ -142,9 +132,8 @@ function layoutDay(events, startHour) {
   let group = [];
   let groupEnd = 0;
 
-  // Eine Gruppe = Termine, die sich (über Ecken) überschneiden
   const placeGroup = () => {
-    const lanes = []; // Ende des letzten Termins pro Spalte
+    const lanes = [];
     for (const e of group) {
       let lane = lanes.findIndex(end => end <= e.from);
       if (lane === -1) {
@@ -178,15 +167,12 @@ function layoutDay(events, startHour) {
   return placed;
 }
 
-// Überschrift der Woche, z. B. "16.11. – 22.11.2026"
 const weekLabel = computed(() => {
   const end = addDays(weekStart.value, 6);
   const short = { day: '2-digit', month: '2-digit' };
   return `${weekStart.value.toLocaleDateString('de-DE', short)} – ${end.toLocaleDateString('de-DE')}`;
 });
 
-// Termine nach Wochentag gruppiert: Montag bis Freitag immer, Wochenende nur mit Terminen
-// Brotkrumen: Studiengang › Semester › Kurs › Woche (oder "Kurs wählen")
 watchEffect(() => {
   const t = timetable.value;
   if (!t) return setBreadcrumb();
@@ -216,7 +202,6 @@ const days = computed(() => {
   return result;
 });
 
-// Stunden, die das Raster zeigt: mindestens 8 bis 18 Uhr, bei Bedarf mehr
 const hours = computed(() => {
   const events = timetable.value?.events || [];
   let first = 8;
@@ -228,14 +213,13 @@ const hours = computed(() => {
   return Array.from({ length: last - first }, (_, i) => first + i);
 });
 
-// Termine pro Tag mit Position im Raster
 const gridDays = computed(() =>
   days.value.map(day => ({ ...day, placed: layoutDay(day.events, hours.value[0]) }))
 );
 
 /**
- * Lädt die Termine der angezeigten Woche (GET /timetable).
- * @param {boolean} [refresh=false] - true = Backend soll sofort neu von der HWR laden
+ * Lädt die Termine der angezeigten Woche.
+ * @param {boolean} [refresh=false] true lädt sofort neu von der HWR
  */
 async function load(refresh = false) {
   error.value = '';
@@ -253,8 +237,8 @@ async function load(refresh = false) {
 }
 
 /**
- * Wählt einen Kurs aus (PUT /timetable) und lädt danach dessen Stundenplan.
- * @param {string} courseId - z. B. "informatik-3-b"
+ * Wählt einen Kurs aus und lädt dessen Stundenplan.
+ * @param {string} courseId ID des Kurses
  */
 async function chooseCourse(courseId) {
   error.value = '';
@@ -272,7 +256,7 @@ async function chooseCourse(courseId) {
 
 /**
  * Blättert eine Woche vor oder zurück.
- * @param {number} direction - -1 = zurück, 1 = vor
+ * @param {number} direction 1 für vor, minus 1 für zurück
  */
 function changeWeek(direction) {
   weekStart.value = addDays(weekStart.value, direction * 7);
@@ -280,7 +264,7 @@ function changeWeek(direction) {
 }
 
 /**
- * Springt zur aktuellen Woche.
+ * Zeigt die aktuelle Woche.
  */
 function thisWeek() {
   weekStart.value = mondayOf(new Date());
@@ -288,16 +272,14 @@ function thisWeek() {
 }
 
 /**
- * Lädt neu, sobald man zur App zurückkehrt (z. B. nach dem Wechsel in eine andere App).
+ * Lädt die Daten neu, sobald die Seite wieder sichtbar ist.
  */
 function onVisibilityChange() {
   if (document.visibilityState === 'visible') load();
 }
 
-// Automatisch aktualisieren: regelmäßig und beim Zurückkehren zur Seite
 let reloadTimer;
 onMounted(async () => {
-  // Beim Öffnen bzw. Neuladen der Seite immer frisch von der HWR holen
   load(true);
   try {
     courses.value = await api('/timetable/courses');
@@ -308,7 +290,6 @@ onMounted(async () => {
   document.addEventListener('visibilitychange', onVisibilityChange);
 });
 
-// Beim Verlassen der Seite aufräumen, sonst laufen Timer und Listener weiter
 onUnmounted(() => {
   clearInterval(reloadTimer);
   document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -321,7 +302,6 @@ onUnmounted(() => {
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
 
-    <!-- Kursauswahl: beim ersten Mal oder wenn man den Kurs wechseln will -->
     <section v-if="timetable && (!timetable.configured || choosing)" class="card">
       <h2>Kurs wählen</h2>
       <div class="course-picker">
@@ -365,7 +345,6 @@ onUnmounted(() => {
         Die HWR-Seite ist gerade nicht erreichbar – du siehst den zuletzt geladenen Stand.
       </p>
 
-      <!-- Wochenraster (große Bildschirme) -->
       <div class="card tt-grid" :style="{ '--days': gridDays.length }">
         <div class="tt-head">
           <div></div>
@@ -403,7 +382,6 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- Liste (kleine Bildschirme) -->
       <div class="tt-list">
         <section v-for="day in days" :key="day.key" class="day">
           <h2 class="day-title" :class="{ today: day.isToday }">{{ day.label }}</h2>
@@ -442,7 +420,6 @@ onUnmounted(() => {
       </p>
     </template>
 
-    <!-- Kleines Fenster mit dem Campusplan, wenn man auf einen Raum tippt -->
     <RoomDialog :room="openRoom" @close="openRoom = null" />
   </main>
 </template>

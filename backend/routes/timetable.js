@@ -5,14 +5,13 @@ const courses = require('../courses');
 
 const router = express.Router();
 
-// Alle wie viele Minuten der Stundenplan automatisch neu von der HWR geladen wird
 const REFRESH_MINUTES = Number(process.env.TIMETABLE_REFRESH_MINUTES) || 30;
 const MAX_AGE_MS = REFRESH_MINUTES * 60 * 1000;
 
 /**
- * Sucht den Kurs, zu dem eine gespeicherte Stundenplan-Adresse gehört.
- * @param {string} url
- * @returns {object|null} der Kurs ohne die Adresse, oder null
+ * Sucht den Kurs zu einer gespeicherten Stundenplanadresse.
+ * @param {string} url Adresse der Kalenderdatei
+ * @returns {object|null} Kurs oder null
  */
 function courseForUrl(url) {
   const course = courses.find(c => c.url === url);
@@ -22,15 +21,14 @@ function courseForUrl(url) {
 }
 
 /**
- * Lädt die ICS-Datei von der HWR herunter.
- * @param {string} url
- * @returns {Promise<string>} der Inhalt der Kalenderdatei
- * @throws {Error} wenn die HWR nicht erreichbar ist oder keine Kalenderdatei liefert
+ * Lädt die Kalenderdatei von der HWR herunter.
+ * @param {string} url Adresse der Kalenderdatei
+ * @returns {Promise<string>} Inhalt der Kalenderdatei
+ * @throws {Error} HWR nicht erreichbar oder keine Kalenderdatei
  */
 async function downloadIcs(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
   if (response.status === 404) {
-    // Für diese Kombination gibt es bei der HWR keine Datei
     throw Object.assign(new Error('Dieser Kurs existiert nicht'), { notFound: true });
   }
   if (!response.ok) {
@@ -44,9 +42,9 @@ async function downloadIcs(url) {
 }
 
 /**
- * Liest einen Text aus einem ICS-Feld (manchmal ein String, manchmal ein Objekt mit .val).
- * @param {string|{val: string}|undefined} value
- * @returns {string}
+ * Liest den Text aus einem Feld der Kalenderdatei.
+ * @param {string|{val: string}|undefined} value Feld der Kalenderdatei
+ * @returns {string} Text des Feldes
  */
 function text(value) {
   if (!value) return '';
@@ -54,14 +52,10 @@ function text(value) {
 }
 
 /**
- * Zerlegt den Titel eines HWR-Termins in seine Teile.
- * Die HWR schreibt alles mit Semikolons getrennt in den Titel, z. B.
- * "SU;IT2111 - Verteilte Systeme;Kalkbrenner;CL: 6B.450 (T);Kurs B - ONLINE"
- * = Art; Modulnummer - Modul; Lehrende; Raum; Hinweis.
- * Termine in einem anderen Format werden einfach als Titel übernommen.
- * @param {string} summary - der Titel aus der ICS-Datei
- * @param {string} location - der Ort aus der ICS-Datei
- * @returns {{type: string, code: string, title: string, lecturer: string, room: string, note: string}}
+ * Zerlegt den Titel eines HWR Termins in Art, Modulnummer, Modulname, Lehrende, Raum und Hinweis.
+ * @param {string} summary Titel des Termins
+ * @param {string} location Ort des Termins
+ * @returns {{type: string, code: string, title: string, lecturer: string, room: string, note: string}} Teile des Termins
  */
 function parseHwrSummary(summary, location) {
   const cleanRoom = value => value.replace(/^CL:\s*/, '').trim();
@@ -72,7 +66,6 @@ function parseHwrSummary(summary, location) {
   }
 
   const [type, name, lecturer = '', room = '', note = ''] = parts;
-  // "IT2111 - Verteilte Systeme" -> Modulnummer und Name trennen
   const match = name.match(/^([A-Z]+\d+)\s*-\s*(.+)$/);
   return {
     type,
@@ -85,12 +78,11 @@ function parseHwrSummary(summary, location) {
 }
 
 /**
- * Wandelt die ICS-Datei in eine Liste von Terminen in einem Zeitraum um.
- * Wiederkehrende Termine (z. B. "jede Woche") werden dabei aufgefächert.
- * @param {string} ics - Inhalt der Kalenderdatei
- * @param {Date} from - Beginn des Zeitraums
- * @param {Date} to - Ende des Zeitraums
- * @returns {Array<object>} Termine mit start, end und den Teilen aus parseHwrSummary
+ * Liest alle Termine eines Zeitraums aus der Kalenderdatei.
+ * @param {string} ics Inhalt der Kalenderdatei
+ * @param {Date} from Beginn des Zeitraums
+ * @param {Date} to Ende des Zeitraums
+ * @returns {Array<object>} Termine
  */
 function eventsInRange(ics, from, to) {
   const calendar = ical.sync.parseICS(ics);
@@ -109,10 +101,10 @@ function eventsInRange(ics, from, to) {
 }
 
 /**
- * Speichert Adresse und Inhalt des Stundenplans für einen Nutzer (neu oder überschreiben).
- * @param {number} userId
- * @param {string} url
- * @param {string} ics
+ * Speichert Adresse und Inhalt des Stundenplans eines Nutzers.
+ * @param {number} userId ID des Nutzers
+ * @param {string} url Adresse der Kalenderdatei
+ * @param {string} ics Inhalt der Kalenderdatei
  */
 function saveTimetable(userId, url, ics) {
   db.prepare(
@@ -123,8 +115,7 @@ function saveTimetable(userId, url, ics) {
 
 /**
  * Lädt alle gespeicherten Stundenpläne neu von der HWR.
- * Klappt es bei einem nicht, bleibt der alte Stand – beim nächsten Durchlauf wird es erneut versucht.
- * @returns {Promise<number>} wie viele Stundenpläne aktualisiert wurden
+ * @returns {Promise<number>} Anzahl der aktualisierten Stundenpläne
  */
 async function refreshAll() {
   const timetables = db.prepare('SELECT userId, url FROM timetables').all();
@@ -134,37 +125,34 @@ async function refreshAll() {
       saveTimetable(t.userId, t.url, await downloadIcs(t.url));
       updated++;
     } catch {
-      // HWR gerade nicht erreichbar – nächstes Mal wieder versuchen
     }
   }
   return updated;
 }
 
 /**
- * Startet die automatische Aktualisierung im Hintergrund:
- * Alle REFRESH_MINUTES Minuten werden alle Stundenpläne neu geladen –
- * auch wenn gerade niemand die App geöffnet hat.
- * @returns {NodeJS.Timeout} der Timer (zum Stoppen mit clearInterval)
+ * Startet die regelmäßige Aktualisierung der Stundenpläne im Hintergrund.
+ * @returns {NodeJS.Timeout} Timer der Aktualisierung
  */
 function startAutoRefresh() {
   const timer = setInterval(refreshAll, MAX_AGE_MS);
-  timer.unref(); // hält den Server nicht künstlich am Leben
+  timer.unref();
   return timer;
 }
 
 /**
- * Liefert alle Kurse, deren Stundenplan man auswählen kann.
- * GET /timetable/courses
+ * Liefert alle auswählbaren Kurse. GET /timetable/courses
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.get('/courses', (req, res) => {
   res.json(courses.map(({ url, ...course }) => course));
 });
 
 /**
- * Liefert die Termine aus dem HWR-Stundenplan für einen Zeitraum.
- * Ist der gespeicherte Plan zu alt oder wird ?refresh=true mitgeschickt, wird er sofort neu geladen.
- * Ist die HWR nicht erreichbar, kommt der letzte gespeicherte Stand (stale: true).
- * GET /timetable?from=2026-11-16&to=2026-11-23&refresh=true
+ * Liefert die Termine des gewählten Kurses für einen Zeitraum. GET /timetable
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.get('/', async (req, res) => {
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -182,7 +170,6 @@ router.get('/', async (req, res) => {
   let fetchedAt = saved.fetchedAt;
   let stale = false;
 
-  // Zu alt oder ausdrücklich gewünscht? Dann neu von der HWR laden – klappt das nicht, den alten Stand nehmen
   const tooOld = Date.now() - new Date(saved.fetchedAt).getTime() > MAX_AGE_MS;
   if (tooOld || req.query.refresh === 'true') {
     try {
@@ -203,8 +190,9 @@ router.get('/', async (req, res) => {
 });
 
 /**
- * Wählt den eigenen Kurs aus und lädt dessen Stundenplan direkt von der HWR.
- * PUT /timetable – Body: { "courseId": "informatik-3-b" }
+ * Wählt einen Kurs aus und lädt dessen Stundenplan. PUT /timetable
+ * @param {import('express').Request} req Anfrage
+ * @param {import('express').Response} res Antwort
  */
 router.put('/', async (req, res) => {
   const course = courses.find(c => c.id === req.body.courseId);
@@ -215,12 +203,11 @@ router.put('/', async (req, res) => {
   let ics;
   try {
     ics = await downloadIcs(course.url);
-    ical.sync.parseICS(ics); // prüfen, ob die Datei lesbar ist
+    ical.sync.parseICS(ics);
   } catch (e) {
     if (e.notFound) {
       return res.status(404).json({ error: e.message });
     }
-    // 502 = "Bad Gateway": Die Quelle, von der wir laden, hat nicht richtig geantwortet
     return res.status(502).json({ error: `Stundenplan konnte nicht geladen werden: ${e.message}` });
   }
 

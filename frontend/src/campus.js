@@ -1,6 +1,3 @@
-// Gebäude der HWR am Campus Lichtenberg (Alt-Friedrichsfelde 60).
-// label = Position der Beschriftung auf dem Lageplan-Bild (public/campus-plan.jpg, 2220 × 1372 Pixel)
-// info = was im Haus ist. Quellen: hwr-berlin.de (Mensen und Cafeterien, Bibliothek, Infothek)
 export const PLAN_WIDTH = 2220;
 export const PLAN_HEIGHT = 1372;
 
@@ -14,9 +11,9 @@ export const BUILDINGS = [
 ];
 
 /**
- * Liest das Haus aus einer Raumangabe, z. B. "6B.450 (T)" -> "6B" oder "5.0002" -> "5".
- * @param {string} room
- * @returns {string|null} die Hausnummer, oder null wenn es kein bekanntes Haus ist
+ * Ermittelt das Haus aus einer Raumangabe.
+ * @param {string} room Raumangabe
+ * @returns {string|null} Hausnummer oder null
  */
 export function buildingFromRoom(room) {
   const match = String(room || '').trim().match(/^(\d+[A-Za-z]?)\./);

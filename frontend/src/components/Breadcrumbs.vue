@@ -7,10 +7,8 @@ const route = useRoute();
 const router = useRouter();
 
 /**
- * Baut die Brotkrumen-Leiste:
- * übergeordnete Seiten (aus "parent" im Router) › Zusatz der Seite › aktuelle Seite › weitere Details,
- * z. B. Dashboard › Stapel › Statistik › Lernmodus oder Dashboard › Stundenplan › Informatik › 3. Semester › Kurs B.
- * @returns {Array<{title: string, to?: string}>} vom Start bis zur aktuellen Stelle
+ * Erstellt die Einträge der Brotkrumen.
+ * @returns {Array<{title: string, to?: string}>} Einträge vom Dashboard bis zur aktuellen Seite
  */
 const crumbs = computed(() => {
   const parents = [];
@@ -24,8 +22,7 @@ const crumbs = computed(() => {
 });
 
 /**
- * Pfeil: eine Seite zurück. Kam man von außen direkt auf diese Seite,
- * geht es stattdessen zur übergeordneten Seite.
+ * Geht eine Seite zurück.
  */
 function goBack() {
   if (window.history.state?.back) {
@@ -37,7 +34,6 @@ function goBack() {
 </script>
 
 <template>
-  <!-- Auf dem Dashboard selbst braucht es keine Brotkrumen -->
   <nav v-if="crumbs.length > 1" class="breadcrumbs" :class="{ wide: route.meta.wide }" aria-label="Du bist hier">
     <div class="breadcrumbs-inner">
       <button type="button" class="back-button" aria-label="Eine Seite zurück" @click="goBack">←</button>

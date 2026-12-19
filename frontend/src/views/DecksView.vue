@@ -3,24 +3,20 @@ import { ref, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import { api } from '../api';
 
-// Liste der Stapel und Fehlermeldung
 const decks = ref([]);
 const error = ref('');
 
-// Formular "Neuer Stapel"
 const newTitle = ref('');
 const newModule = ref('');
 
-// Bearbeiten: welcher Stapel gerade bearbeitet wird und die Werte im Formular
 const editingId = ref(null);
 const editTitle = ref('');
 const editModule = ref('');
 
-// Löschen: welcher Stapel auf "Wirklich löschen?" wartet
 const confirmDeleteId = ref(null);
 
 /**
- * Lädt alle Stapel vom Backend.
+ * Lädt alle Stapel.
  */
 async function loadDecks() {
   try {
@@ -31,7 +27,7 @@ async function loadDecks() {
 }
 
 /**
- * Legt einen neuen Stapel an (POST /decks) und leert danach das Formular.
+ * Legt einen neuen Stapel an.
  */
 async function createDeck() {
   error.value = '';
@@ -49,8 +45,8 @@ async function createDeck() {
 }
 
 /**
- * Öffnet den Bearbeiten-Modus für einen Stapel.
- * @param {{id: number, title: string, module: string|null}} deck
+ * Öffnet die Bearbeitung eines Stapels.
+ * @param {{id: number, title: string, module: string|null}} deck Stapel
  */
 function startEdit(deck) {
   editingId.value = deck.id;
@@ -59,7 +55,7 @@ function startEdit(deck) {
 }
 
 /**
- * Speichert die Änderungen an einem Stapel (PUT /decks/:id).
+ * Speichert die Änderungen an einem Stapel.
  */
 async function saveEdit() {
   error.value = '';
@@ -76,8 +72,8 @@ async function saveEdit() {
 }
 
 /**
- * Löscht einen Stapel samt Karten (DELETE /decks/:id).
- * @param {number} id
+ * Löscht einen Stapel mit allen Karten.
+ * @param {number} id ID des Stapels
  */
 async function deleteDeck(id) {
   error.value = '';
@@ -114,7 +110,6 @@ onMounted(loadDecks);
     <p v-if="decks.length === 0">Noch keine Stapel.</p>
     <ul v-else class="list">
       <li v-for="deck in decks" :key="deck.id" class="card">
-        <!-- Bearbeiten-Modus -->
         <form v-if="editingId === deck.id" class="inline-form" @submit.prevent="saveEdit">
           <label>
             Titel
@@ -128,7 +123,6 @@ onMounted(loadDecks);
           <button type="button" class="secondary" @click="editingId = null">Abbrechen</button>
         </form>
 
-        <!-- Normale Anzeige -->
         <div v-else class="row">
           <div>
             <strong>{{ deck.title }}</strong>

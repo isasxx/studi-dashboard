@@ -4,39 +4,34 @@ import { setBreadcrumb } from '../breadcrumbs';
 import { RouterLink } from 'vue-router';
 import { api } from '../api';
 
-// Wie viele Karten pro Seite angezeigt werden
 const PAGE_SIZE = 5;
 
-// Daten vom Backend
 const decks = ref([]);
 const cards = ref([]);
 const total = ref(0);
 const error = ref('');
 
-// Filter und aktuelle Seite
 const deck = ref('');
 const difficulty = ref('');
 const status = ref('');
 const search = ref('');
 const page = ref(1);
 
-// Löschen: welche Karte auf "Wirklich löschen?" wartet
 const confirmDeleteId = ref(null);
 
-// Anzahl der Seiten, mindestens 1
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)));
 
 /**
- * Sucht den Titel eines Stapels anhand seiner ID.
- * @param {number} id
- * @returns {string}
+ * Liefert den Titel eines Stapels.
+ * @param {number} id ID des Stapels
+ * @returns {string} Titel des Stapels
  */
 function deckTitle(id) {
   return decks.value.find(d => d.id === id)?.title || '';
 }
 
 /**
- * Lädt die Karten mit den aktuellen Filtern und der aktuellen Seite (GET /cards).
+ * Lädt die Karten mit den gewählten Filtern und der aktuellen Seite.
  */
 async function loadCards() {
   error.value = '';
@@ -56,14 +51,13 @@ async function loadCards() {
 }
 
 /**
- * Löscht eine Karte (DELETE /cards/:id) und lädt die Liste neu.
- * @param {number} id
+ * Löscht eine Karte und lädt die Liste neu.
+ * @param {number} id ID der Karte
  */
 async function deleteCard(id) {
   try {
     await api(`/cards/${id}`, { method: 'DELETE' });
     confirmDeleteId.value = null;
-    // War es die letzte Karte auf der Seite, eine Seite zurückgehen
     if (cards.value.length === 1 && page.value > 1) {
       page.value--;
     } else {
@@ -74,8 +68,6 @@ async function deleteCard(id) {
   }
 }
 
-// Ändert sich ein Filter, wieder bei Seite 1 anfangen
-// Brotkrumen: gewählter Stapel, z. B. Übersicht › Karten › Statistik
 watchEffect(() => setBreadcrumb({ append: deck.value ? [{ title: deckTitle(Number(deck.value)) }] : [] }));
 
 watch([deck, difficulty, status], () => {
@@ -83,7 +75,6 @@ watch([deck, difficulty, status], () => {
   else page.value = 1;
 });
 
-// Bei der Suche kurz warten, bis man fertig getippt hat
 let searchTimer;
 watch(search, () => {
   clearTimeout(searchTimer);
@@ -93,7 +84,6 @@ watch(search, () => {
   }, 300);
 });
 
-// Seitenwechsel lädt die passende Seite
 watch(page, loadCards);
 
 onMounted(async () => {

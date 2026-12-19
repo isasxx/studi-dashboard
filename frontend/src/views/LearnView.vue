@@ -8,39 +8,33 @@ import { addSession } from '../history';
 const route = useRoute();
 const deckId = Number(route.params.deckId);
 
-// Daten der Lernsitzung
 const deck = ref(null);
-const allCards = ref([]); // alle Karten des Stapels
-const cards = ref([]); // Karten dieser Runde (alle oder nur die falschen)
+const allCards = ref([]);
+const cards = ref([]);
 const index = ref(0);
 const flipped = ref(false);
-const results = ref([]); // pro Karte: { card, known }
+const results = ref([]);
 const error = ref('');
 const loading = ref(true);
 
-// Wischen: wie weit die Karte gerade zur Seite gezogen ist (in Pixeln)
 const dragX = ref(0);
 const dragging = ref(false);
-const flying = ref(false); // Karte fliegt gerade aus dem Bild
+const flying = ref(false);
 let startX = 0;
 let moved = false;
 
-// Ab dieser Strecke zählt eine Wischbewegung
 const SWIPE_DISTANCE = 100;
 
-// Die Karte, die gerade dran ist (oder undefined, wenn alle durch sind)
 const current = computed(() => cards.value[index.value]);
 const finished = computed(() => !loading.value && cards.value.length > 0 && index.value >= cards.value.length);
 const known = computed(() => results.value.filter(r => r.known));
 const unknown = computed(() => results.value.filter(r => !r.known));
 
-// Position und Drehung der Karte beim Wischen
 const cardStyle = computed(() => ({
   transform: `translateX(${dragX.value}px) rotate(${dragX.value / 20}deg)`,
   transition: dragging.value ? 'none' : 'transform 0.25s ease-out'
 }));
 
-// Welche Seite beim Wischen angezeigt wird: "known", "unknown" oder ""
 const swipeHint = computed(() => {
   if (dragX.value > 40) return 'known';
   if (dragX.value < -40) return 'unknown';
@@ -48,9 +42,9 @@ const swipeHint = computed(() => {
 });
 
 /**
- * Mischt eine Liste zufällig (Fisher-Yates).
- * @param {Array} list
- * @returns {Array} dieselbe Liste, gemischt
+ * Mischt eine Liste zufällig.
+ * @param {Array} list Liste
+ * @returns {Array} gemischte Liste
  */
 function shuffle(list) {
   for (let i = list.length - 1; i > 0; i--) {
@@ -61,9 +55,8 @@ function shuffle(list) {
 }
 
 /**
- * Bewertet die aktuelle Karte, speichert den neuen Lernstatus (PUT /cards/:id)
- * und geht zur nächsten Karte.
- * @param {boolean} isKnown - true = richtig, false = falsch
+ * Bewertet die aktuelle Karte, speichert den Lernstatus und zeigt die nächste Karte.
+ * @param {boolean} isKnown true bei richtig, false bei falsch
  */
 async function answer(isKnown) {
   const card = current.value;
@@ -75,7 +68,6 @@ async function answer(isKnown) {
   flying.value = false;
   index.value++;
 
-  // Letzte Karte geschafft: Runde im Lernverlauf speichern
   if (index.value >= cards.value.length) {
     addSession({
       deckId,
@@ -92,8 +84,8 @@ async function answer(isKnown) {
 }
 
 /**
- * Lässt die Karte zur Seite rausfliegen und bewertet sie danach.
- * @param {boolean} isKnown - true = nach rechts (richtig), false = nach links (falsch)
+ * Bewegt die Karte aus dem Bild und bewertet sie.
+ * @param {boolean} isKnown true bei richtig, false bei falsch
  */
 function swipeOut(isKnown) {
   if (flying.value || !flipped.value) return;
@@ -105,8 +97,8 @@ function swipeOut(isKnown) {
 }
 
 /**
- * Finger oder Maus auf die Karte gesetzt: Wischen beginnt.
- * @param {PointerEvent} event
+ * Startet das Wischen der Karte.
+ * @param {PointerEvent} event Berührung
  */
 function onPointerDown(event) {
   if (flying.value) return;
@@ -117,8 +109,8 @@ function onPointerDown(event) {
 }
 
 /**
- * Karte folgt dem Finger. Vor dem Umdrehen lässt sie sich nur ein kleines Stück ziehen.
- * @param {PointerEvent} event
+ * Bewegt die Karte beim Wischen.
+ * @param {PointerEvent} event Bewegung
  */
 function onPointerMove(event) {
   if (!dragging.value) return;
@@ -128,7 +120,7 @@ function onPointerMove(event) {
 }
 
 /**
- * Finger losgelassen: weit genug gewischt → bewerten, sonst zurück in die Mitte.
+ * Beendet das Wischen und bewertet die Karte oder setzt sie zurück.
  */
 function onPointerUp() {
   if (!dragging.value) return;
@@ -141,7 +133,7 @@ function onPointerUp() {
 }
 
 /**
- * Kurz angetippt (nicht gewischt): Karte umdrehen.
+ * Dreht die Karte um.
  */
 function onCardClick() {
   if (moved) return;
@@ -149,8 +141,8 @@ function onCardClick() {
 }
 
 /**
- * Pfeiltasten: rechts = richtig, links = falsch (nachdem die Karte umgedreht ist).
- * @param {KeyboardEvent} event
+ * Bewertet die Karte mit den Pfeiltasten.
+ * @param {KeyboardEvent} event Tastendruck
  */
 function onKey(event) {
   if (finished.value || !flipped.value) return;
@@ -159,8 +151,8 @@ function onKey(event) {
 }
 
 /**
- * Startet eine neue Runde mit den angegebenen Karten, neu gemischt.
- * @param {Array} list - Karten für die neue Runde
+ * Startet eine neue Lernrunde mit gemischten Karten.
+ * @param {Array} list Karten der Runde
  */
 function startRound(list) {
   cards.value = shuffle([...list]);
@@ -170,7 +162,6 @@ function startRound(list) {
   dragX.value = 0;
 }
 
-// Brotkrumen: Name des Stapels, z. B. Übersicht › Stapel › Statistik › Lernmodus
 watchEffect(() => setBreadcrumb({ insert: [{ title: deck.value?.title }] }));
 
 onMounted(async () => {
@@ -202,7 +193,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
       Dieser Stapel hat noch keine Karten. <RouterLink to="/cards/new">Karte anlegen</RouterLink>
     </p>
 
-    <!-- Fertig: Übersicht, welche Karten richtig waren und welche falsch -->
     <section v-else-if="finished" class="learn-summary">
       <h2>Übersicht</h2>
       <p class="muted">{{ known.length }} von {{ results.length }} Karten richtig</p>
@@ -231,7 +221,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
       </div>
     </section>
 
-    <!-- Lernen: Karte antippen zum Umdrehen, dann nach links oder rechts wischen -->
     <section v-else>
       <p class="muted">Karte {{ index + 1 }} von {{ cards.length }}</p>
 
@@ -266,7 +255,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
 
       <template v-if="flipped">
         <p class="muted center-text">← falsch · wischen · richtig →</p>
-        <!-- Für alle, die nicht wischen können: dieselbe Bewertung per Knopf oder Pfeiltaste -->
         <div class="actions center">
           <button type="button" class="round-button unknown" aria-label="Falsch" @click="swipeOut(false)">✕</button>
           <button type="button" class="round-button known" aria-label="Richtig" @click="swipeOut(true)">✓</button>
